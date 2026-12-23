@@ -1,5 +1,6 @@
 <?php
 
+use App\Actions\Users\ResetUserAccess;
 use App\Models\User;
 use App\Support\TemporaryPassword;
 use Illuminate\Support\Facades\Auth;
@@ -49,11 +50,32 @@ test('a reset removes every other way to sign in', function () {
         ->and($user->passkeys()->count())->toBe(0);
 });
 
-test('an open session can only change the password', function () {
+test('a session opened before the reset stays closed after the user chose a new password', function () {
     $user = User::factory()->approver()->create();
-    resetAccess($user);
+    $this->post(route('login.store'), ['username' => $user->username, 'password' => 'password']);
+    $this->get(route('profile.edit'))->assertOk();
 
-    $this->actingAs($user->refresh())->get(route('profile.edit'))->assertRedirect(route('password.change'));
+    app(ResetUserAccess::class)->handle($user->refresh());
+    $user->forceFill(['password' => 'chosen-password', 'must_change_password' => false])->save();
+    Auth::forgetGuards();
+
+    $this->get(route('profile.edit'))->assertRedirect(route('login'));
+    $this->assertGuest();
+});
+
+test('changing your own password keeps you signed in', function () {
+    $user = User::factory()->approver()->create();
+    $this->post(route('login.store'), ['username' => $user->username, 'password' => 'password']);
+    $this->get(route('profile.edit'))->assertOk();
+
+    $this->put(route('user-password.update'), [
+        'current_password' => 'password',
+        'password' => 'chosen-password',
+        'password_confirmation' => 'chosen-password',
+    ])->assertSessionHasNoErrors();
+    Auth::forgetGuards();
+
+    $this->get(route('profile.edit'))->assertOk();
 });
 
 test('admins cannot reset their own access', function () {

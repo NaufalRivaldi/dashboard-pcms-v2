@@ -103,7 +103,7 @@ Master data            Administration
 - It is shown once, in a dialog with the username and a copy button. After closing, nobody can see it again; the Admin resets again if it was lost.
 - The user must choose their own password at first login.
 - `Reset access` also removes two-factor sign-in and all passkeys, because it is the way back in for someone who lost their phone. The confirmation says so. **[Call]**
-- The old password stops working at once. Sessions that are still open can only reach the change-password page, which asks for the temporary password.
+- The old password stops working at once. Sessions that are still open are signed out at the next click. This holds for every password change: other devices are signed out, the current one stays signed in.
 - The password is never logged or stored in the user record as text. Between saving and showing it, it passes through the Admin's own session for one request and is then gone.
 
 ## 8. Permissions
