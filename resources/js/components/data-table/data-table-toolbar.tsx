@@ -84,10 +84,12 @@ export default function DataTableToolbar({
                         className="w-full sm:w-auto"
                         aria-label={t(filter.label)}
                     >
-                        <span className="text-muted-foreground">
-                            {t(filter.label)}:
+                        <span className="flex gap-2">
+                            <span className="text-muted-foreground">
+                                {t(filter.label)}:
+                            </span>
+                            <SelectValue />
                         </span>
-                        <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
                         <SelectItem value={ALL}>{t('All')}</SelectItem>

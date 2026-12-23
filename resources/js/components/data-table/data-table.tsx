@@ -107,7 +107,7 @@ export default function DataTable<T extends { id: number }>({
                                     return (
                                         <TableHead
                                             key={key}
-                                            className={cn('px-4', className)}
+                                            className={cn('sm:px-4', className)}
                                             aria-sort={
                                                 sortable ? direction : undefined
                                             }
@@ -147,7 +147,7 @@ export default function DataTable<T extends { id: number }>({
                                 {columns.map(({ key, className, cell }) => (
                                     <TableCell
                                         key={key}
-                                        className={cn('px-4', className)}
+                                        className={cn('sm:px-4', className)}
                                     >
                                         {cell(row)}
                                     </TableCell>

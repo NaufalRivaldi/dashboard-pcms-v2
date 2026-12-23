@@ -69,7 +69,7 @@ export default function RegionsIndex({ regions, table }: Props) {
             key: 'code',
             header: translatable('Code'),
             sortable: true,
-            className: 'w-32',
+            className: 'sm:w-32',
             cell: (region) => region.code,
         },
         {
@@ -82,13 +82,13 @@ export default function RegionsIndex({ regions, table }: Props) {
             key: 'is_active',
             header: translatable('Status'),
             sortable: true,
-            className: 'w-32',
+            className: 'sm:w-32',
             cell: (region) => <StatusBadge isActive={region.is_active} />,
         },
         {
             key: 'actions',
             header: translatable('Actions'),
-            className: 'w-24 text-right',
+            className: 'text-right sm:w-24',
             cell: (region) => (
                 <>
                     <Button
