@@ -2,10 +2,12 @@
 
 namespace App\Models;
 
+use App\Enums\PaymentType;
 use App\Enums\ReportPartType;
 use App\Enums\ReportStatus;
 use Carbon\CarbonImmutable;
 use Database\Factories\MonthlyReportFactory;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
@@ -95,6 +97,38 @@ class MonthlyReport extends Model
     }
 
     /**
+     * Read the report again and hold it until the transaction ends, so that changes happen one after the other.
+     *
+     * @throws AuthorizationException When the report stopped being a draft in the meantime.
+     */
+    public function lockDraft(): self
+    {
+        $report = self::query()->lockForUpdate()->findOrFail($this->id);
+
+        if (! $report->isDraft()) {
+            throw new AuthorizationException;
+        }
+
+        return $report;
+    }
+
+    /**
+     * Set both revenue totals to the sum of the payments.
+     */
+    public function recalculateRevenue(): void
+    {
+        $this->update([
+            'registration_revenue' => $this->sumPayments(PaymentType::Registration),
+            'course_revenue' => $this->sumPayments(PaymentType::Course),
+        ]);
+    }
+
+    public function expectedFilename(ReportPartType $type): string
+    {
+        return "{$this->branch->code}-{$type->fileLabel()}-{$this->period->format('Ym')}.CSV";
+    }
+
+    /**
      * The students counted per education level, or null when that part is missing.
      */
     public function educationStudentsCount(): ?int
@@ -140,6 +174,11 @@ class MonthlyReport extends Model
         }
 
         return $warnings;
+    }
+
+    private function sumPayments(PaymentType $type): string
+    {
+        return (string) $this->payments()->where('type', $type)->sum('amount');
     }
 
     /**

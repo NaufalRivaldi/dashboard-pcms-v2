@@ -20,7 +20,7 @@ final class TableQuery
     /** @var list<literal-string> */
     private array $searchable = [];
 
-    /** @var array<string, literal-string> */
+    /** @var array<string, list<literal-string>> */
     private array $searchableRelations = [];
 
     /** @var list<string> */
@@ -62,14 +62,14 @@ final class TableQuery
     }
 
     /**
-     * Also search a column of related records.
+     * Also search columns of related records.
      *
-     * @param  literal-string  $column
+     * @param  literal-string  ...$columns
      * @return $this
      */
-    public function searchableRelation(string $relation, string $column): self
+    public function searchableRelation(string $relation, string ...$columns): self
     {
-        $this->searchableRelations[$relation] = $column;
+        $this->searchableRelations[$relation] = array_values($columns);
 
         return $this;
     }
@@ -134,7 +134,7 @@ final class TableQuery
      */
     private function applySearch(Builder $query): void
     {
-        if ($this->search() === '' || $this->searchable === []) {
+        if ($this->search() === '' || ($this->searchable === [] && $this->searchableRelations === [])) {
             return;
         }
 
@@ -142,14 +142,25 @@ final class TableQuery
         $pattern = '%'.str_replace(['!', '%', '_'], ['!!', '!%', '!_'], mb_strtolower($this->search())).'%';
 
         $query->where(function (Builder $query) use ($pattern): void {
-            foreach ($this->searchable as $column) {
-                $query->orWhereRaw("lower({$column}) like ? escape '!'", [$pattern]);
-            }
+            $this->orWhereAnyContains($query, $this->searchable, $pattern);
 
-            foreach ($this->searchableRelations as $relation => $column) {
-                $query->orWhereHas($relation, fn (Builder $query) => $query->whereRaw("lower({$column}) like ? escape '!'", [$pattern]));
+            foreach ($this->searchableRelations as $relation => $columns) {
+                $query->orWhereHas($relation, fn (Builder $query) => $query->where(
+                    fn (Builder $query) => $this->orWhereAnyContains($query, $columns, $pattern),
+                ));
             }
         });
+    }
+
+    /**
+     * @param  Builder<covariant Model>  $query
+     * @param  list<literal-string>  $columns
+     */
+    private function orWhereAnyContains(Builder $query, array $columns, string $pattern): void
+    {
+        foreach ($columns as $column) {
+            $query->orWhereRaw("lower({$column}) like ? escape '!'", [$pattern]);
+        }
     }
 
     /**

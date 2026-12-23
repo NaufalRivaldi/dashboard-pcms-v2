@@ -4,12 +4,16 @@ namespace App\Support\Reports\Parsers;
 
 use App\Models\MonthlyReport;
 use App\Support\Reports\ParsedFile;
+use Illuminate\Support\Str;
 
 /**
  * Checks every line of one kind of file, so that a branch can correct all mistakes at once.
  */
 abstract class PartParser
 {
+    /** Messages repeat values from the file, which can be of any length. */
+    private const int MESSAGE_LENGTH = 300;
+
     /** @var list<string> */
     private array $errors = [];
 
@@ -69,7 +73,7 @@ abstract class PartParser
 
     protected function addError(string $message): void
     {
-        $this->errors[] = $message;
+        $this->errors[] = Str::limit($message, self::MESSAGE_LENGTH);
     }
 
     protected function addLineError(int $line, string $message): void

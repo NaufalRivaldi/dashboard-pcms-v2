@@ -299,5 +299,13 @@
     "\":name\" is not a known education level. Ask an Admin to add it.": "\":name\" bukan tingkat pendidikan yang dikenal. Minta Admin untuk menambahkannya.",
     "the name is empty.": "nama kosong.",
     "subject \":name\" is inactive but has students. Contact an Admin.": "materi \":name\" tidak aktif tetapi memiliki siswa. Hubungi Admin.",
-    "the number of students in month :month (\":value\") is not a valid number.": "jumlah siswa bulan ke-:month (\":value\") bukan angka yang valid."
+    "the number of students in month :month (\":value\") is not a valid number.": "jumlah siswa bulan ke-:month (\":value\") bukan angka yang valid.",
+    "The file name must be :example.": "Nama file harus :example.",
+    "This is an :label file, but this part needs :expected.": "Ini file :label, sedangkan bagian ini membutuhkan :expected.",
+    "This file is for branch :branch, but this report is for :expected.": "File ini untuk cabang :branch, sedangkan laporan ini untuk :expected.",
+    "This file is for :period, but this report is for :expected.": "File ini untuk :period, sedangkan laporan ini untuk :expected.",
+    "File uploaded.": "File diunggah.",
+    "Report deleted.": "Laporan dihapus.",
+    "Month": "Bulan",
+    "File": "File"
 }
