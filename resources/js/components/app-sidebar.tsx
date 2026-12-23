@@ -6,6 +6,7 @@ import {
     Map,
     MapPin,
     Music,
+    Users,
 } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
 import { NavMain } from '@/components/nav-main';
@@ -26,6 +27,7 @@ import { index as educationLevelsIndex } from '@/routes/education-levels';
 import { index as regionsIndex } from '@/routes/regions';
 import { index as subRegionsIndex } from '@/routes/sub-regions';
 import { index as subjectsIndex } from '@/routes/subjects';
+import { index as usersIndex } from '@/routes/users';
 import type { NavItem } from '@/types';
 
 const mainNavItems: NavItem[] = [
@@ -72,6 +74,15 @@ export function AppSidebar() {
         },
     ];
 
+    const administrationNavItems: NavItem[] = [
+        {
+            title: translatable('Users'),
+            href: usersIndex(),
+            icon: Users,
+            visible: can.manageUsers,
+        },
+    ];
+
     return (
         <Sidebar collapsible="icon" variant="inset">
             <SidebarHeader>
@@ -91,6 +102,10 @@ export function AppSidebar() {
                 <NavMain
                     title={translatable('Master data')}
                     items={masterDataNavItems}
+                />
+                <NavMain
+                    title={translatable('Administration')}
+                    items={administrationNavItems}
                 />
             </SidebarContent>
 

@@ -1,4 +1,5 @@
 import type { AppLocale } from '@/lib/i18n';
+import type { RecordReference } from '@/types/master';
 
 export type UserRole = 'admin' | 'owner' | 'approver' | 'branch_user';
 
@@ -18,6 +19,20 @@ export type User = {
     created_at: string;
     updated_at: string;
     [key: string]: unknown;
+};
+
+/** A user as listed on the Users page. */
+export type ManagedUser = Pick<
+    User,
+    'id' | 'name' | 'username' | 'email' | 'role' | 'is_active' | 'branch_id'
+> & {
+    branch: RecordReference | null;
+    owned_branches_count: number;
+};
+
+export type TemporaryPassword = {
+    username: string;
+    password: string;
 };
 
 export type Auth = {

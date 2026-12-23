@@ -21,7 +21,7 @@ export default function EducationLevelsIndex({
     table,
 }: Props) {
     const { t } = useTranslation();
-    const { selected, form, remove, openForm, openRemove } =
+    const { selected, form, confirm, openForm, openConfirm } =
         useRecordDialogs<EducationLevel>();
 
     const columns: Column<EducationLevel>[] = [
@@ -63,7 +63,7 @@ export default function EducationLevelsIndex({
                 <RowActions
                     name={educationLevel.name}
                     onEdit={() => openForm(educationLevel)}
-                    onDelete={() => openRemove(educationLevel)}
+                    onDelete={() => openConfirm(educationLevel)}
                 />
             ),
         },
@@ -98,10 +98,10 @@ export default function EducationLevelsIndex({
 
             {selected && (
                 <DeleteRecordDialog
-                    {...remove}
+                    {...confirm}
                     title={t('Delete education level')}
                     name={selected.name}
-                    url={destroy.url(selected.id)}
+                    route={destroy(selected.id)}
                 />
             )}
         </>

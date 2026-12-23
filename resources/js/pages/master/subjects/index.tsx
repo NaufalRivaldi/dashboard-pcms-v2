@@ -20,7 +20,7 @@ type Props = {
 
 export default function SubjectsIndex({ subjects, table }: Props) {
     const { t } = useTranslation();
-    const { selected, form, remove, openForm, openRemove } =
+    const { selected, form, confirm, openForm, openConfirm } =
         useRecordDialogs<Subject>();
 
     const columns: Column<Subject>[] = [
@@ -50,7 +50,7 @@ export default function SubjectsIndex({ subjects, table }: Props) {
                 <RowActions
                     name={subject.name}
                     onEdit={() => openForm(subject)}
-                    onDelete={() => openRemove(subject)}
+                    onDelete={() => openConfirm(subject)}
                 />
             ),
         },
@@ -90,10 +90,10 @@ export default function SubjectsIndex({ subjects, table }: Props) {
 
             {selected && (
                 <DeleteRecordDialog
-                    {...remove}
+                    {...confirm}
                     title={t('Delete subject')}
                     name={selected.name}
-                    url={destroy.url(selected.id)}
+                    route={destroy(selected.id)}
                 />
             )}
         </>

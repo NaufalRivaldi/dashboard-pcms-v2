@@ -40,7 +40,7 @@ export default function CodedRecordsPage({
     routes,
 }: Props) {
     const { t } = useTranslation();
-    const { selected, form, remove, openForm, openRemove } =
+    const { selected, form, confirm, openForm, openConfirm } =
         useRecordDialogs<CodedRecord>();
 
     const columns: Column<CodedRecord>[] = [
@@ -72,7 +72,7 @@ export default function CodedRecordsPage({
                 <RowActions
                     name={record.name}
                     onEdit={() => openForm(record)}
-                    onDelete={() => openRemove(record)}
+                    onDelete={() => openConfirm(record)}
                 />
             ),
         },
@@ -114,10 +114,10 @@ export default function CodedRecordsPage({
 
             {selected && (
                 <DeleteRecordDialog
-                    {...remove}
+                    {...confirm}
                     title={t(texts.remove)}
                     name={selected.name}
-                    url={routes.destroy(selected.id).url}
+                    route={routes.destroy(selected.id)}
                 />
             )}
         </>

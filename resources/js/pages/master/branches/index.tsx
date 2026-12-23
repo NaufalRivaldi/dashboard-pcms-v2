@@ -28,7 +28,7 @@ type Props = {
 
 export default function BranchesIndex({ branches, table, options }: Props) {
     const { t } = useTranslation();
-    const { selected, form, remove, openForm, openRemove } =
+    const { selected, form, confirm, openForm, openConfirm } =
         useRecordDialogs<Branch>();
 
     const filters: TableFilter[] = [
@@ -85,7 +85,7 @@ export default function BranchesIndex({ branches, table, options }: Props) {
                 <RowActions
                     name={branch.name}
                     onEdit={() => openForm(branch)}
-                    onDelete={() => openRemove(branch)}
+                    onDelete={() => openConfirm(branch)}
                 />
             ),
         },
@@ -121,10 +121,10 @@ export default function BranchesIndex({ branches, table, options }: Props) {
 
             {selected && (
                 <DeleteRecordDialog
-                    {...remove}
+                    {...confirm}
                     title={t('Delete branch')}
                     name={selected.name}
-                    url={destroy.url(selected.id)}
+                    route={destroy(selected.id)}
                 />
             )}
         </>
