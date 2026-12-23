@@ -1,5 +1,5 @@
 import { Link, usePage } from '@inertiajs/react';
-import { LayoutGrid, Map, MapPin } from 'lucide-react';
+import { Building2, LayoutGrid, Map, MapPin } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
 import { NavMain } from '@/components/nav-main';
 import { NavUser } from '@/components/nav-user';
@@ -14,6 +14,7 @@ import {
 } from '@/components/ui/sidebar';
 import { translatable } from '@/lib/i18n';
 import { dashboard } from '@/routes';
+import { index as branchesIndex } from '@/routes/branches';
 import { index as regionsIndex } from '@/routes/regions';
 import { index as subRegionsIndex } from '@/routes/sub-regions';
 import type { NavItem } from '@/types';
@@ -30,6 +31,12 @@ export function AppSidebar() {
     const { can } = usePage().props.auth;
 
     const masterDataNavItems: NavItem[] = [
+        {
+            title: translatable('Branches'),
+            href: branchesIndex(),
+            icon: Building2,
+            visible: can.manageMasterData,
+        },
         {
             title: translatable('Regions'),
             href: regionsIndex(),
