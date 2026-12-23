@@ -18,22 +18,24 @@ export function useTableQuery(state: TableState): UseTableQueryReturn {
 
     // Holds what was last asked for, so quick successive changes do not undo each other.
     const requested = useRef(state);
+    const isSorted = useRef(false);
 
     useEffect(() => {
         requested.current = state;
-    }, [state]);
+        isSorted.current = new URL(
+            url,
+            window.location.origin,
+        ).searchParams.has('sort');
+    }, [state, url]);
 
     const update = useCallback(
         ({ page = 1, ...changes }: TableChanges) => {
             requested.current = { ...requested.current, ...changes };
 
-            const { pathname, searchParams } = new URL(
-                url,
-                window.location.origin,
-            );
+            isSorted.current ||= changes.sort !== undefined;
+
+            const { pathname } = new URL(url, window.location.origin);
             const { search, sort, filter, per_page } = requested.current;
-            const isSorted =
-                changes.sort !== undefined || searchParams.has('sort');
             const activeFilters = Object.fromEntries(
                 Object.entries(filter).filter(([, value]) => value !== ''),
             );
@@ -43,7 +45,7 @@ export function useTableQuery(state: TableState): UseTableQueryReturn {
                 pathname,
                 {
                     ...(search && { search }),
-                    ...(isSorted && { sort }),
+                    ...(isSorted.current && { sort }),
                     ...(Object.keys(activeFilters).length > 0 && {
                         filter: activeFilters,
                     }),

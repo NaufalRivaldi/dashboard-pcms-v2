@@ -90,6 +90,25 @@ test('shows the last page when the page no longer exists', function () {
             ->has('regions.data', 1));
 });
 
+test('shows the last page when the page number is too large to calculate with', function () {
+    Region::factory()->count(11)->create();
+
+    $this->get(route('regions.index', ['page' => PHP_INT_MAX]))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('regions.current_page', 2)
+            ->has('regions.data', 1));
+});
+
+test('ignores a search text that is not valid text', function () {
+    Region::factory()->count(2)->create();
+
+    $this->get(route('regions.index').'?search=a%C3')
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('table.search', '')
+            ->has('regions.data', 2));
+});
+
 test('keeps the query in page links', function () {
     Region::factory()->count(11)->sequence(fn ($sequence) => ['name' => "Area {$sequence->index}"])->create();
 

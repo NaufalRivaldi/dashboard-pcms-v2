@@ -178,5 +178,6 @@
     "Pages": "Halaman",
     "Previous page": "Halaman sebelumnya",
     "Next page": "Halaman berikutnya",
-    "Page :page": "Halaman :page"
+    "Page :page": "Halaman :page",
+    "This action is unauthorized.": "Anda tidak memiliki akses ke halaman ini."
 }

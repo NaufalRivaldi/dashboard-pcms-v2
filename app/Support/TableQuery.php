@@ -6,6 +6,7 @@ use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\Paginator;
 
 /**
  * Searches, filters, sorts and pages a list from the URL. Anything the list did not declare is ignored.
@@ -92,13 +93,11 @@ final class TableQuery
         $this->applyFilters($query);
         $this->applySort($query);
 
-        $rows = $query->paginate($this->perPage())->withQueryString();
+        $total = $query->toBase()->getCountForPagination();
+        $lastPage = max(1, (int) ceil($total / $this->perPage()));
+        $page = min(Paginator::resolveCurrentPage(), $lastPage);
 
-        if ($rows->currentPage() <= $rows->lastPage()) {
-            return $rows;
-        }
-
-        return $query->paginate($this->perPage(), page: $rows->lastPage())->withQueryString();
+        return $query->paginate($this->perPage(), page: $page, total: $total)->withQueryString();
     }
 
     /**
@@ -159,7 +158,7 @@ final class TableQuery
     {
         $search = $this->request->query('search');
 
-        return is_string($search) ? trim($search) : '';
+        return is_string($search) && mb_check_encoding($search, 'UTF-8') ? trim($search) : '';
     }
 
     private function sort(): string

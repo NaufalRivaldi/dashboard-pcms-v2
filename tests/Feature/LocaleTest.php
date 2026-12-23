@@ -61,3 +61,11 @@ test('validation messages follow the language', function () {
 test('emails use the language of the recipient', function () {
     expect(User::factory()->create(['locale' => Locale::English])->preferredLocale())->toBe('en');
 });
+
+test('shows the no access page in indonesian', function () {
+    $this->actingAs(User::factory()->create(['locale' => Locale::Indonesian]))
+        ->get(route('regions.index'))
+        ->assertForbidden()
+        ->assertSee('Anda tidak memiliki akses ke halaman ini.')
+        ->assertDontSee('This action is unauthorized.');
+});

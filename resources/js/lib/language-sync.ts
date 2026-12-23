@@ -2,6 +2,10 @@ import { router } from '@inertiajs/react';
 
 /** Keeps the document language, and pages restored by the back button, in the chosen language. */
 export function syncLanguage(): void {
+    if (typeof window === 'undefined') {
+        return;
+    }
+
     let isRestoredFromHistory = false;
 
     window.addEventListener('popstate', () => {
