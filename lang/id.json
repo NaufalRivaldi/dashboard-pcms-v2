@@ -213,5 +213,21 @@
     "The owner can view the reports of this branch. Its users are set on the Users page.": "Pemilik dapat melihat laporan cabang ini. Penggunanya diatur di halaman Pengguna.",
     "Branches": "Cabang",
     "Manage the branches and their owners": "Kelola cabang dan pemiliknya",
-    "No branches found.": "Tidak ada cabang yang ditemukan."
+    "No branches found.": "Tidak ada cabang yang ditemukan.",
+    "Subjects": "Materi",
+    "Subject created.": "Materi dibuat.",
+    "Subject updated.": "Materi diperbarui.",
+    "Subject deleted.": "Materi dihapus.",
+    "This subject is still in use. Deactivate it instead.": "Materi ini masih digunakan. Nonaktifkan saja.",
+    "\":name\" already belongs to the subject :subject.": "\":name\" sudah digunakan oleh materi :subject.",
+    "Other spellings": "Ejaan lain",
+    "After a rename, the old name is kept as another spelling.": "Setelah nama diubah, nama lama disimpan sebagai ejaan lain.",
+    "Names as they appear in the LA06 files, one per line.": "Nama seperti yang tertulis di file LA06, satu per baris.",
+    "Edit subject": "Ubah materi",
+    "New subject": "Materi baru",
+    "Delete subject": "Hapus materi",
+    "Upload files are matched by the name and the other spellings.": "File unggahan dicocokkan dengan nama dan ejaan lainnya.",
+    "Manage the subjects and how files spell them": "Kelola materi dan ejaannya di dalam file",
+    "Search name or spelling...": "Cari nama atau ejaan...",
+    "No subjects found.": "Tidak ada materi yang ditemukan."
 }

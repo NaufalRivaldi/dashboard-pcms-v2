@@ -2,10 +2,10 @@
 
 namespace App\Support;
 
-use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Pagination\Paginator;
 
 /**
@@ -19,6 +19,9 @@ final class TableQuery
 
     /** @var list<literal-string> */
     private array $searchable = [];
+
+    /** @var array<string, literal-string> */
+    private array $searchableRelations = [];
 
     /** @var list<string> */
     private array $sortable = [];
@@ -54,6 +57,19 @@ final class TableQuery
     public function searchable(string ...$columns): self
     {
         $this->searchable = array_values($columns);
+
+        return $this;
+    }
+
+    /**
+     * Also search a column of related records.
+     *
+     * @param  literal-string  $column
+     * @return $this
+     */
+    public function searchableRelation(string $relation, string $column): self
+    {
+        $this->searchableRelations[$relation] = $column;
 
         return $this;
     }
@@ -128,6 +144,10 @@ final class TableQuery
         $query->where(function (Builder $query) use ($pattern): void {
             foreach ($this->searchable as $column) {
                 $query->orWhereRaw("{$column} like ? escape '!'", [$pattern]);
+            }
+
+            foreach ($this->searchableRelations as $relation => $column) {
+                $query->orWhereHas($relation, fn (Builder $query) => $query->whereRaw("{$column} like ? escape '!'", [$pattern]));
             }
         });
     }

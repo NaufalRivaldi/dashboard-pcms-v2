@@ -4,6 +4,8 @@ namespace Database\Seeders;
 
 use App\Models\Branch;
 use App\Models\Region;
+use App\Models\Subject;
+use App\Models\SubjectAlias;
 use App\Models\SubRegion;
 use App\Models\User;
 use Illuminate\Database\Seeder;
@@ -37,6 +39,9 @@ class LocalDevelopmentSeeder extends Seeder
             ->create(['code' => 'DGO', 'name' => 'Dago']);
 
         User::factory()->branchUser($kemang)->create($this->account('branch'));
+
+        Subject::factory()->createMany([['name' => 'DRUM'], ['name' => 'PIANO KLASIK'], ['name' => 'BIOLA']]);
+        Subject::factory()->has(SubjectAlias::factory()->state(['name' => 'VOKAL']), 'aliases')->create(['name' => 'VOCAL']);
     }
 
     /**

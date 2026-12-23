@@ -1,5 +1,5 @@
 import { Link, usePage } from '@inertiajs/react';
-import { Building2, LayoutGrid, Map, MapPin } from 'lucide-react';
+import { Building2, LayoutGrid, Map, MapPin, Music } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
 import { NavMain } from '@/components/nav-main';
 import { NavUser } from '@/components/nav-user';
@@ -17,6 +17,7 @@ import { dashboard } from '@/routes';
 import { index as branchesIndex } from '@/routes/branches';
 import { index as regionsIndex } from '@/routes/regions';
 import { index as subRegionsIndex } from '@/routes/sub-regions';
+import { index as subjectsIndex } from '@/routes/subjects';
 import type { NavItem } from '@/types';
 
 const mainNavItems: NavItem[] = [
@@ -47,6 +48,12 @@ export function AppSidebar() {
             title: translatable('Sub-regions'),
             href: subRegionsIndex(),
             icon: MapPin,
+            visible: can.manageMasterData,
+        },
+        {
+            title: translatable('Subjects'),
+            href: subjectsIndex(),
+            icon: Music,
             visible: can.manageMasterData,
         },
     ];

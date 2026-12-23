@@ -30,3 +30,10 @@ export type BranchOptions = {
     subRegions: RecordOption[];
     owners: RecordOption[];
 };
+
+export type Subject = {
+    id: number;
+    name: string;
+    is_active: boolean;
+    aliases: string[];
+};
