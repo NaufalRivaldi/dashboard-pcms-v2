@@ -8,7 +8,7 @@ Decisions are marked **[Agreed]** (chosen by the project owner) or **[Call]** (m
 
 ## 1. Intent
 
-An Admin can manage every master table and every user without a programmer or direct database access. Phase 3 fills these tables with the old data and Phase 4 validates uploads against them, so their rules must be right first.
+An Admin can manage every master table and every user without a programmer or direct database access. Phase 6 fills these tables with the old data and Phase 3 validates uploads against them, so their rules must be right first.
 
 **In:** regions (exists), sub-regions, branches, subjects with other spellings, education levels, users.
 
@@ -49,7 +49,7 @@ An Admin can manage every master table and every user without a programmer or di
 - `subject_aliases` (new): `subject_id` (deleted with its subject), `name` (unique).
 - `education_levels`: `name` (unique), `color` (nullable, `#rrggbb`), `sort_order` (unsigned small integer).
 
-Subject names, other spellings and education levels are stored in one cleaned form: upper case, no leading `#`, hyphens as spaces, single spaces. This is the old app's rule. Phase 4 cleans file contents with the same code before comparing.
+Subject names, other spellings and education levels are stored in one cleaned form: upper case, no leading `#`, hyphens as spaces, single spaces. This is the old app's rule. Phase 3 cleans file contents with the same code before comparing.
 
 ## 5. Screens
 
@@ -81,12 +81,12 @@ Master data            Administration
 ## 6. Rules for master data
 
 - **Deleting** works only when nothing refers to the record. The database decides this, not a check per screen, so tables added in later phases are covered automatically. Otherwise the user is told to deactivate the record. Education levels have no status, so there the message only says it is in use.
-- **Deactivating** a region, sub-region, branch or subject is always allowed. It only stops the record from being chosen for something new. What an inactive branch or subject means for reports is decided in Phase 4 and 6.
+- **Deactivating** a region, sub-region, branch or subject is always allowed. It only stops the record from being chosen for something new. What an inactive branch or subject means for reports is decided in Phases 3 and 5.
 - **Branch codes** are letters and digits, stored in upper case. The form warns that upload file names start with this code.
 - **Coordinates**: both or neither, within valid ranges. A decimal comma is accepted.
 - **Subject names and spellings** share one set: a name or spelling can belong to one subject only. The error names the other subject.
 - **Renaming a subject** adds the old name to its spellings, so files with the old name keep working. The Admin can remove it. **[Call]**
-- Schedule suffixes such as `WEEKEND` stay in the code. They are a file rule, not a spelling, and belong to Phase 4.
+- Schedule suffixes such as `WEEKEND` stay in the code. They are a file rule, not a spelling, and belong to Phase 3.
 
 ## 7. Rules for users
 
@@ -118,5 +118,5 @@ Phase 2 is done when these pass, `composer ci:check` is clean, and every screen 
 
 ## 10. Effects on later phases
 
-- **Phase 3** no longer moves categories. It stores the old synonyms (`TEORI MUSIK`, `VOKAL`, `SASOPHONE`) as spellings.
-- **Phase 4** looks up subjects by name or spelling, and cleans names with the code built here.
+- **Phase 6** no longer moves categories. It stores the old synonyms (`TEORI MUSIK`, `VOKAL`, `SASOPHONE`) as spellings.
+- **Phase 3** looks up subjects by name or spelling, and cleans names with the code built here.

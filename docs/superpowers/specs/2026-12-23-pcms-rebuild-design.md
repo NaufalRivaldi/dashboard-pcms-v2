@@ -82,7 +82,7 @@ Measured on the local copy of the old database (MySQL 8.4).
 
 ## 5. Database
 
-Postgres 17 with UTF-8, for local development and production. **[Agreed, 2026-12-23; replaces MySQL]** Tests keep using in-memory SQLite and are also run on Postgres when queries change. The old database stays on MySQL, so the Phase 3 import reads from MySQL and writes to Postgres.
+Postgres 17 with UTF-8, for local development and production. **[Agreed, 2026-12-23; replaces MySQL]** Tests keep using in-memory SQLite and are also run on Postgres when queries change. The old database stays on MySQL, so the Phase 6 import reads from MySQL and writes to Postgres.
 
 All tables have `id` and timestamps unless noted. Foreign keys restrict deletion unless noted.
 
@@ -120,7 +120,7 @@ Records in use cannot be deleted, only deactivated. There are no soft deletes: t
 
 A null total means "not provided yet". Index on (`period`, `status`).
 
-**`report_imports`**: one row per report and part, unique (`monthly_report_id`, `type`). `type`: `payments`, `subjects`, `education_levels`, `new_students`, `leaving_students`, `on_leave_students`. `source`: `uploaded`, `manual`, `confirmed_zero`, `migrated`. Also `original_filename` (nullable) and `user_id`. A re-upload replaces the row. The file itself is not stored. **[Call]**
+**`report_parts`** (first planned as `report_imports`): one row per report and part, unique (`monthly_report_id`, `type`). `type`: `payments`, `subjects`, `education_levels`, `new_students`, `leaving_students`, `on_leave_students`. `source`: `uploaded`, `manual`, `confirmed_zero`, `migrated`. Also `original_filename` (nullable), `user_id`, and `edited_by` and `edited_at` (nullable), set when uploaded payments are changed by hand. **[Agreed]** A re-upload replaces the row. The file itself is not stored. **[Call]**
 
 **`report_payments`**: `monthly_report_id`, `type` (`registration`, `course`), `order_code` (nullable), `payer_name` (nullable), `amount` decimal(15,2). No timestamps. Index (`monthly_report_id`, `type`).
 
@@ -128,7 +128,7 @@ A null total means "not provided yet". Index on (`period`, `status`).
 
 **`report_education_counts`**: `monthly_report_id`, `education_level_id`, `students_count`. Unique on the pair. No timestamps.
 
-The three detail tables and `report_imports` are deleted with their report.
+The three detail tables and `report_parts` are deleted with their report.
 
 ## 6. Report flow
 
@@ -138,14 +138,14 @@ Draft ──submit──> Submitted ──approve──> Approved
   └──return (note)────┴───reopen (note)──────┘
 ```
 
-- The first upload or manual entry for a branch and month creates the draft.
+- Starting a report for a branch and month creates an empty draft. Its six parts are then filled one at a time. **[Agreed]**
 - Only drafts can be edited. Submitted and approved reports are read-only.
 - **Submit** needs LA03, LA06 and LA07. If LA09, LA12 or LA13 is missing, the user must confirm it is zero, which stores 0 with source `confirmed_zero`. **[Agreed]**
 - **Manual entry** is possible per part, and the report shows whether a part was uploaded or typed. **[Agreed]** For payments the user types two totals; for subjects and education levels, one count per item.
 - Changing from uploaded to typed, or back, replaces that part's detail.
 - **Approve, return and reopen**: Approvers and Admins only. **[Agreed for reopening]** Return and reopen need a note. **[Call]**
 - **Delete**: branch users can delete their own drafts. Admins can delete any report. **[Call]**
-- Editing and deleting single payment lines stays possible in a draft; totals are recalculated.
+- Editing and deleting single payment lines stays possible in a draft; totals are recalculated and the report shows that the payments were edited by hand. **[Agreed]**
 - Only approved reports of active branches count in analysis and report screens, as today. A reopened report leaves them until it is approved again.
 - **Emails**, queued: submitted → all active Approvers; approved, returned or reopened → the submitter.
 
@@ -169,7 +169,7 @@ Files are text, separated by `;`, values possibly quoted, no header row, possibl
 
 ## 7. Analysis and reports
 
-Rebuilt from the old screens. The detailed design comes in Phase 6.
+Rebuilt from the old screens. The detailed design comes in Phase 5.
 
 - **Dashboard**: a map of the branches the user may see.
 - **Analysis**: revenue, royalty, active students, students per subject and per education level, by month range or year range, filtered by branch, region or sub-region.
@@ -193,7 +193,7 @@ Rebuilt from the old screens. The detailed design comes in Phase 6.
 
 Each package is installed in the phase that needs it. Approving this document approves these additions.
 
-## 9. Moving the old data (Phase 3)
+## 9. Moving the old data (Phase 6)
 
 A command reads the old database through a separate, read-only connection and fills the new tables. It can be run again from scratch and never writes to the old database.
 
@@ -214,13 +214,13 @@ A command reads the old database through a separate, read-only connection and fi
 | --- | ------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------- |
 | 1   | Foundation: login, roles, branch access, two languages, shared table and forms | See Part 2                                                                                                |
 | 2   | Master data and users                                                          | An Admin can manage every master table and user. See `2026-12-23-phase-2-master-data-and-users-design.md` |
-| 3   | Old data migration                                                             | The reconciliation matches or every difference is explained                                               |
-| 4   | Reports: six uploads and manual entry                                          | A branch can complete a draft from real files                                                             |
-| 5   | Submit, approve, return, reopen, emails, PDF                                   | The full flow works for every role                                                                        |
-| 6   | Dashboard, analysis, compare, reports                                          | Figures match the old app for the same filters                                                            |
+| 3   | Reports: six uploads and manual entry                                          | A branch can complete a draft from real files                                                             |
+| 4   | Submit, approve, return, reopen, emails, PDF                                   | The full flow works for every role                                                                        |
+| 5   | Dashboard, analysis, compare, reports                                          | Figures match a hand-checked sample data set                                                              |
+| 6   | Old data migration                                                             | Reconciliation matches or is explained; Phase 5 figures match the old app                                 |
 | 7   | Go-live                                                                        | Old app closed for input, final migration run, reconciliation accepted                                    |
 
-The migration comes before the report screens so that they are built and checked with real numbers.
+The old data moves after the report screens. **[Agreed, 2026-12-23]** Until then, Phases 3 to 5 are built with sample data and a few real LA files. The comparison with the old app's figures therefore happens in Phase 6, and differences found there may still change earlier screens.
 
 ---
 
