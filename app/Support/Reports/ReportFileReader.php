@@ -9,8 +9,12 @@ final class ReportFileReader
 {
     private const string BYTE_ORDER_MARK = "\xEF\xBB\xBF";
 
+    private const string COLUMN = '(?:\s*"(?:[^"]++|"")*+"\s*|(?!\s*")[^;]*+)';
+
+    private const string WELL_QUOTED_LINE = '/^'.self::COLUMN.'(?:;'.self::COLUMN.')*+\z/';
+
     /**
-     * @return array<int, list<string>> Columns per line number, without blank lines.
+     * @return array<int, list<string>|null> Columns per line number, without blank lines. Null when the quotes of a line are wrong.
      */
     public static function read(string $contents): array
     {
@@ -18,14 +22,28 @@ final class ReportFileReader
 
         foreach (preg_split('/\r\n|\r|\n/', self::toStorableText($contents)) ?: [] as $index => $line) {
             if (trim($line) !== '') {
-                $lines[$index + 1] = array_map(
-                    fn (?string $column): string => trim((string) $column),
-                    str_getcsv($line, ';', '"', ''),
-                );
+                $lines[$index + 1] = self::columns($line);
             }
         }
 
         return $lines;
+    }
+
+    /**
+     * A missing quote would join two columns and move the rest, so that an amount is read from the wrong column.
+     *
+     * @return list<string>|null
+     */
+    private static function columns(string $line): ?array
+    {
+        if (preg_match(self::WELL_QUOTED_LINE, $line) !== 1) {
+            return null;
+        }
+
+        return array_map(
+            fn (?string $column): string => trim((string) $column),
+            str_getcsv($line, ';', '"', ''),
+        );
     }
 
     /**

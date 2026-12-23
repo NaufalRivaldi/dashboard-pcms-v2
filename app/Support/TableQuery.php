@@ -23,7 +23,7 @@ final class TableQuery
     /** @var array<string, list<literal-string>> */
     private array $searchableRelations = [];
 
-    /** @var list<string> */
+    /** @var list<literal-string> */
     private array $sortable = [];
 
     private string $defaultSort = 'id';
@@ -75,7 +75,7 @@ final class TableQuery
     }
 
     /**
-     * @param  list<string>  $columns
+     * @param  list<literal-string>  $columns
      * @param  string  $default  A column, prefixed with "-" for descending order.
      * @return $this
      */
@@ -179,9 +179,12 @@ final class TableQuery
     private function applySort(Builder $query): void
     {
         $sort = $this->sort();
+        $column = array_find($this->sortable, fn (string $column): bool => $column === $this->columnOf($sort)) ?? 'id';
 
+        // Databases disagree on where empty values belong, so they always go last.
         $query
-            ->orderBy($query->qualifyColumn($this->columnOf($sort)), str_starts_with($sort, '-') ? 'desc' : 'asc')
+            ->orderByRaw("{$column} is null")
+            ->orderBy($column, str_starts_with($sort, '-') ? 'desc' : 'asc')
             ->orderBy($query->getModel()->getQualifiedKeyName());
     }
 

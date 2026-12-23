@@ -1,4 +1,5 @@
 import type { FormEvent, ReactNode } from 'react';
+import { createContext, useContext, useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
@@ -14,6 +15,20 @@ import type { DialogState } from '@/hooks/use-record-dialogs';
 import { useTranslation } from '@/hooks/use-translation';
 import { cn } from '@/lib/utils';
 
+type FormDialogContextValue = {
+    isProcessing: boolean;
+    setIsProcessing: (isProcessing: boolean) => void;
+};
+
+const FormDialogContext = createContext<FormDialogContextValue>({
+    isProcessing: false,
+    setIsProcessing: () => {},
+});
+
+export function useIsDialogProcessing(): boolean {
+    return useContext(FormDialogContext).isProcessing;
+}
+
 type FormDialogProps = DialogState & {
     title: string;
     description: string;
@@ -21,7 +36,10 @@ type FormDialogProps = DialogState & {
     children: ReactNode;
 };
 
-/** The form inside is mounted when the dialog opens, so it always starts from the selected record. */
+/**
+ * The form inside is mounted when the dialog opens, so it always starts from the selected record.
+ * The dialog stays open while the form is sent, so its result is always shown.
+ */
 export function FormDialog({
     open,
     onOpenChange,
@@ -30,8 +48,16 @@ export function FormDialog({
     className,
     children,
 }: FormDialogProps) {
+    const [isProcessing, setIsProcessing] = useState(false);
+
+    const handleOpenChange = (isOpen: boolean) => {
+        if (isOpen || !isProcessing) {
+            onOpenChange(isOpen);
+        }
+    };
+
     return (
-        <Dialog open={open} onOpenChange={onOpenChange}>
+        <Dialog open={open} onOpenChange={handleOpenChange}>
             <DialogContent
                 className={cn(
                     'max-h-[calc(100dvh-2rem)] overflow-y-auto',
@@ -42,7 +68,9 @@ export function FormDialog({
                     <DialogTitle>{title}</DialogTitle>
                     <DialogDescription>{description}</DialogDescription>
                 </DialogHeader>
-                {children}
+                <FormDialogContext value={{ isProcessing, setIsProcessing }}>
+                    {children}
+                </FormDialogContext>
             </DialogContent>
         </Dialog>
     );
@@ -64,6 +92,13 @@ export function DialogForm({
     children,
 }: DialogFormProps) {
     const { t } = useTranslation();
+    const { setIsProcessing } = useContext(FormDialogContext);
+
+    useEffect(() => {
+        setIsProcessing(processing);
+
+        return () => setIsProcessing(false);
+    }, [processing, setIsProcessing]);
 
     const handleSubmit = (event: FormEvent) => {
         event.preventDefault();
@@ -76,7 +111,11 @@ export function DialogForm({
 
             <DialogFooter>
                 <DialogClose asChild>
-                    <Button type="button" variant="secondary">
+                    <Button
+                        type="button"
+                        variant="secondary"
+                        disabled={processing}
+                    >
                         {t('Cancel')}
                     </Button>
                 </DialogClose>

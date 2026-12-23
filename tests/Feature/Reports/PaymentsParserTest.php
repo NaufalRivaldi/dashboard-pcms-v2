@@ -76,3 +76,12 @@ test('refuses payments whose total cannot be stored', function () {
 test('refuses an empty file', function () {
     expect(parsePayments([])->errors)->toBe(['The file is empty. If the number is really zero, enter it by hand.']);
 });
+
+test('refuses a line whose quotes would move the columns', function () {
+    $file = parsePayments(ReportFileReader::read(
+        'KMG-OR/26/11/001;"";"";"";"2";"Buku;"x";"";"";"";"450000.0000";"0.0000";"";"Budi";"0812"',
+    ));
+
+    expect($file->rows)->toBe([])
+        ->and($file->errors)->toBe(['Line 1: a quotation mark is missing or in the wrong place.']);
+});

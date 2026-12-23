@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { FormDialog } from '@/components/form-dialog';
+import { FormDialog, useIsDialogProcessing } from '@/components/form-dialog';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import type { DialogState } from '@/hooks/use-record-dialogs';
@@ -31,6 +31,7 @@ function PartDialogContent({
 }: ContentProps) {
     const { t } = useTranslation();
     const [source, setSource] = useState(initialSource);
+    const isProcessing = useIsDialogProcessing();
 
     return (
         <div className="grid gap-6">
@@ -40,6 +41,7 @@ function PartDialogContent({
                 className="w-full"
                 aria-label={t('How do you want to fill this part?')}
                 value={source}
+                disabled={isProcessing}
                 onValueChange={(value) => {
                     if (value) {
                         setSource(value as ReportPartSource);

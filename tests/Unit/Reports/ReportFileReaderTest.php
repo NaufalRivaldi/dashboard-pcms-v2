@@ -22,9 +22,18 @@ test('reads letters of older windows programs', function () {
     expect(ReportFileReader::read("Ren\xE9e;1"))->toBe([1 => ['Renée', '1']]);
 });
 
-test('an unclosed quote stays on its own line', function () {
-    expect(ReportFileReader::read("\"A;B\nC;D")[2])->toBe(['C', 'D']);
-});
+test('a line with misplaced quotes is unreadable, without affecting the next line', function (string $line) {
+    expect(ReportFileReader::read("{$line}\nC;D"))->toBe([1 => null, 2 => ['C', 'D']]);
+})->with(['"A;B', '"A;"B"', 'A;"B', '"A;"x";"B;"y"', '"A"B;C', ' "A;"B"']);
+
+test('reads quotes that belong to a value', function (string $line, array $columns) {
+    expect(ReportFileReader::read($line))->toBe([1 => $columns]);
+})->with([
+    ['"Budi ""Jr""";1', ['Budi "Jr"', '1']],
+    ['Budi "Jr";1', ['Budi "Jr"', '1']],
+    ['"";""', ['', '']],
+    [' "A" ; "B;C"', ['A', 'B;C']],
+]);
 
 test('drops characters that a database cannot store', function () {
     expect(ReportFileReader::read("A\0B;C"))->toBe([1 => ['AB', 'C']]);

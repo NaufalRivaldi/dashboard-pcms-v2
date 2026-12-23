@@ -369,5 +369,6 @@
     "No payments found.": "Tidak ada pembayaran.",
     "Delete payment": "Hapus pembayaran",
     "Edit payment :code": "Ubah pembayaran :code",
-    "The report will show that payments were edited by hand.": "Laporan akan menunjukkan bahwa pembayaran diubah manual."
+    "The report will show that payments were edited by hand.": "Laporan akan menunjukkan bahwa pembayaran diubah manual.",
+    "a quotation mark is missing or in the wrong place.": "tanda kutip kurang atau salah tempat."
 }

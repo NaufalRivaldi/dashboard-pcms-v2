@@ -18,7 +18,7 @@ abstract class PartParser
     private array $errors = [];
 
     /**
-     * @param  array<int, list<string>>  $lines  Columns per line number.
+     * @param  array<int, list<string>|null>  $lines  Columns per line number, null for an unreadable line.
      */
     public function parse(array $lines, MonthlyReport $report): ParsedFile
     {
@@ -30,6 +30,12 @@ abstract class PartParser
         }
 
         foreach ($lines as $line => $columns) {
+            if ($columns === null) {
+                $this->addLineError($line, __('a quotation mark is missing or in the wrong place.'));
+
+                continue;
+            }
+
             if (count($columns) < $this->minimumColumns()) {
                 $this->addLineError($line, __('found :count columns, expected at least :minimum. Columns must be separated by semicolons.', [
                     'count' => count($columns),

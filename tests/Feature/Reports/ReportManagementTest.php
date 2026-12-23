@@ -108,6 +108,16 @@ describe('the list', function () {
                 ->where('can.create', false));
     });
 
+    test('lists reports without a number last in both directions', function (string $sort, array $students) {
+        foreach ([null, 50, 70] as $count) {
+            MonthlyReport::factory()->create(['active_students_count' => $count]);
+        }
+
+        $response = $this->actingAs(User::factory()->admin()->create())->get(route('reports.index', ['sort' => $sort]));
+
+        expect(array_column($response->inertiaProps('reports.data'), 'active_students_count'))->toBe($students);
+    })->with([['active_students_count', [50, 70, null]], ['-active_students_count', [70, 50, null]]]);
+
     test('searches branch code and name', function (string $search) {
         $this->actingAs(User::factory()->admin()->create());
         $kemang = MonthlyReport::factory()->for(Branch::factory()->state(['code' => 'KMG', 'name' => 'Selatan']))->create();
