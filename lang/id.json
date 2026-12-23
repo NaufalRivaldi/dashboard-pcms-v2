@@ -183,5 +183,12 @@
     "Sub-region created.": "Sub-wilayah dibuat.",
     "Sub-region updated.": "Sub-wilayah diperbarui.",
     "Sub-region deleted.": "Sub-wilayah dihapus.",
-    "This sub-region is still used by branches. Deactivate it instead.": "Sub-wilayah ini masih digunakan oleh cabang. Nonaktifkan saja."
+    "This sub-region is still used by branches. Deactivate it instead.": "Sub-wilayah ini masih digunakan oleh cabang. Nonaktifkan saja.",
+    "Sub-regions": "Sub-wilayah",
+    "Manage the sub-regions branches belong to": "Kelola sub-wilayah tempat cabang berada",
+    "New sub-region": "Sub-wilayah baru",
+    "Edit sub-region": "Ubah sub-wilayah",
+    "Delete sub-region": "Hapus sub-wilayah",
+    "Sub-regions group branches in reports and analysis.": "Sub-wilayah mengelompokkan cabang dalam laporan dan analisis.",
+    "No sub-regions found.": "Tidak ada sub-wilayah yang ditemukan."
 }
