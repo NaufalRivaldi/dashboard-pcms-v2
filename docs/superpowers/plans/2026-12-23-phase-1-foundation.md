@@ -34,15 +34,15 @@ Each line is pinned by a test in the task named.
 
 ## File Map
 
-| Area | Files |
-|---|---|
-| Enums | `app/Enums/UserRole.php`, `app/Enums/Locale.php` |
-| Models | `app/Models/{Region,SubRegion,Branch,User}.php` |
-| Sign-in | `app/Actions/Fortify/AuthenticateUser.php`, `app/Providers/FortifyServiceProvider.php`, `config/fortify.php` |
-| Middleware | `app/Http/Middleware/{SetLocale,EnsureUserIsActive,EnsurePasswordIsChanged}.php` |
-| Lists | `app/Support/TableQuery.php`, `resources/js/components/data-table/*` |
-| Regions | `app/Http/Controllers/Master/RegionController.php`, `app/Http/Requests/Master/RegionRequest.php`, `app/Policies/RegionPolicy.php`, `resources/js/pages/master/regions/*` |
-| Language | `lang/id.json`, `lang/id/*.php`, `resources/js/lib/i18n.ts`, `resources/js/hooks/use-translation.ts`, `resources/js/components/language-switcher.tsx` |
+| Area       | Files                                                                                                                                                                    |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Enums      | `app/Enums/UserRole.php`, `app/Enums/Locale.php`                                                                                                                         |
+| Models     | `app/Models/{Region,SubRegion,Branch,User}.php`                                                                                                                          |
+| Sign-in    | `app/Actions/Fortify/AuthenticateUser.php`, `app/Providers/FortifyServiceProvider.php`, `config/fortify.php`                                                             |
+| Middleware | `app/Http/Middleware/{SetLocale,EnsureUserIsActive,EnsurePasswordIsChanged}.php`                                                                                         |
+| Lists      | `app/Support/TableQuery.php`, `resources/js/components/data-table/*`                                                                                                     |
+| Regions    | `app/Http/Controllers/Master/RegionController.php`, `app/Http/Requests/Master/RegionRequest.php`, `app/Policies/RegionPolicy.php`, `resources/js/pages/master/regions/*` |
+| Language   | `lang/id.json`, `lang/id/*.php`, `resources/js/lib/i18n.ts`, `resources/js/hooks/use-translation.ts`, `resources/js/components/language-switcher.tsx`                    |
 
 `app/Support` is a new folder. The approved plan is the permission for it.
 
@@ -51,11 +51,13 @@ Each line is pinned by a test in the task named.
 ### Task 1: Database, organisation models and local data
 
 **Files:**
+
 - Create: `app/Enums/UserRole.php`, `app/Enums/Locale.php`, `app/Models/Region.php`, `app/Models/SubRegion.php`, `app/Models/Branch.php`, their factories and three create-table migrations, `database/migrations/*_add_branch_id_to_users_table.php`, `database/seeders/LocalDevelopmentSeeder.php`
 - Modify: `database/migrations/0001_01_01_000000_create_users_table.php`, `app/Models/User.php`, `database/factories/UserFactory.php`, `database/seeders/DatabaseSeeder.php`, `resources/js/types/auth.ts`, `.env.example`, `CLAUDE.md` (untracked, local only)
 - Test: `tests/Feature/Models/BranchVisibilityTest.php`, `tests/Feature/LocalDevelopmentSeederTest.php`
 
 **Interfaces — Produces:**
+
 - `enum UserRole: string { Admin='admin'; Owner='owner'; Approver='approver'; BranchUser='branch_user' }`
 - `enum Locale: string { Indonesian='id'; English='en' }`
 - `User`: `username`, `role: UserRole`, `is_active: bool`, `must_change_password: bool`, `locale: Locale`, `branch_id: ?int`; `isAdmin(): bool`; `branch(): BelongsTo`; `ownedBranches(): HasMany`
@@ -103,11 +105,11 @@ test('a branch user without a branch sees nothing', function () {
 
 - [ ] **Step 5: Write the migrations.** The app has never been deployed, so edit the base users migration directly: after `name`, `username` string(100) unique; after `password`, `role` string(20), `is_active` boolean default true, `must_change_password` boolean default false, `locale` string(2) default `id`.
 
-| Table | Columns |
-|---|---|
-| `regions`, `sub_regions` | `code` string(20) unique, `name` string, `is_active` boolean default true, timestamps |
-| `branches` | `code` string(20) unique, `name` string, `region_id`, `sub_region_id`, `owner_id` (→ `users`) all nullable and `restrictOnDelete`, `latitude`, `longitude` decimal(10,7) nullable, `is_active` boolean default true, timestamps |
-| `users` (later migration) | `branch_id` nullable, `restrictOnDelete` |
+| Table                     | Columns                                                                                                                                                                                                                         |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `regions`, `sub_regions`  | `code` string(20) unique, `name` string, `is_active` boolean default true, timestamps                                                                                                                                           |
+| `branches`                | `code` string(20) unique, `name` string, `region_id`, `sub_region_id`, `owner_id` (→ `users`) all nullable and `restrictOnDelete`, `latitude`, `longitude` decimal(10,7) nullable, `is_active` boolean default true, timestamps |
+| `users` (later migration) | `branch_id` nullable, `restrictOnDelete`                                                                                                                                                                                        |
 
 - [ ] **Step 6: Write enums, models, factories and seeder.** Follow the attribute style of `User` (`#[Fillable]`, `casts()`, `@property` docs). `role`, `is_active`, `must_change_password` and `branch_id` are not mass assignable. `Branch::visibleTo` uses a `match` on the role. The seeder creates `admin`, `owner`, `approver` and `branch` (all with password `password`), two regions, two sub-regions and three branches, two of them owned by `owner` and one assigned to `branch`. `DatabaseSeeder` only calls it. Add the new fields to the `User` type in `auth.ts`.
 
@@ -120,6 +122,7 @@ test('a branch user without a branch sees nothing', function () {
 ### Task 2: Username login and removed features
 
 **Files:**
+
 - Create: `app/Actions/Fortify/AuthenticateUser.php`
 - Modify: `config/fortify.php`, `app/Providers/FortifyServiceProvider.php`, `app/Models/User.php`, `routes/web.php`, `routes/settings.php`, `app/Http/Controllers/Settings/ProfileController.php`, `resources/js/app.tsx`, `resources/js/pages/auth/login.tsx`, `resources/js/pages/settings/profile.tsx`
 - Delete: `app/Actions/Fortify/CreateNewUser.php`, `app/Http/Requests/Settings/ProfileDeleteRequest.php`, `resources/js/pages/{welcome,auth/register,auth/verify-email}.tsx`, `resources/js/components/delete-user.tsx`
@@ -183,6 +186,7 @@ test('users with an unverified email can open the dashboard', function () {
 ### Task 3: Inactive accounts and forced password change
 
 **Files:**
+
 - Create: `app/Http/Middleware/EnsureUserIsActive.php`, `app/Http/Middleware/EnsurePasswordIsChanged.php`, `app/Http/Controllers/Auth/ChangePasswordController.php`, `resources/js/pages/auth/change-password.tsx`
 - Modify: `app/Actions/Fortify/AuthenticateUser.php`, `app/Actions/Fortify/ResetUserPassword.php`, `app/Http/Controllers/Settings/SecurityController.php`, `app/Http/Requests/Settings/PasswordUpdateRequest.php`, `app/Providers/FortifyServiceProvider.php`, `bootstrap/app.php`, `routes/web.php`
 - Test: `tests/Feature/Auth/InactiveUserTest.php`, `tests/Feature/Auth/ForcedPasswordChangeTest.php`
@@ -228,14 +232,14 @@ test('deactivating a user ends their open session', function () {
 
 - [ ] **Step 2: Write the failing tests for the forced change**, using `User::factory()->mustChangePassword()`:
 
-| Test | Assertion |
-|---|---|
-| `users who must change their password are redirected` | `dashboard` and `profile.edit` redirect to `password.change` |
-| `users who must change their password can still log out` | `logout` leaves them a guest |
-| `changing the password unlocks the application` | PUT `user-password.update` with `new-password` clears the flag; `dashboard` is then OK |
-| `the new password must differ from the current one` | posting `password` as new password gives an error on `password`; the flag stays true |
-| `resetting the password by email clears the flag` | the flag is false after `password.update` with a valid token |
-| `users who need no change skip the page` | GET `password.change` redirects to `dashboard` |
+| Test                                                     | Assertion                                                                              |
+| -------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| `users who must change their password are redirected`    | `dashboard` and `profile.edit` redirect to `password.change`                           |
+| `users who must change their password can still log out` | `logout` leaves them a guest                                                           |
+| `changing the password unlocks the application`          | PUT `user-password.update` with `new-password` clears the flag; `dashboard` is then OK |
+| `the new password must differ from the current one`      | posting `password` as new password gives an error on `password`; the flag stays true   |
+| `resetting the password by email clears the flag`        | the flag is false after `password.update` with a valid token                           |
+| `users who need no change skip the page`                 | GET `password.change` redirects to `dashboard`                                         |
 
 - [ ] **Step 3: Run both files.** Expected: FAIL.
 
@@ -250,11 +254,13 @@ test('deactivating a user ends their open session', function () {
 ### Task 4: Language switch
 
 **Files:**
+
 - Create: `app/Http/Middleware/SetLocale.php`, `app/Http/Controllers/LocaleController.php`, `app/Http/Requests/LocaleUpdateRequest.php`, `lang/id.json`, `lang/id/{auth,passwords,pagination,validation}.php`, `resources/js/lib/i18n.ts`, `resources/js/hooks/use-translation.ts`, `resources/js/components/language-switcher.tsx`
 - Modify: `bootstrap/app.php`, `routes/web.php`, `config/app.php`, `.env.example`, `phpunit.xml`, `app/Models/User.php`, `app/Http/Middleware/HandleInertiaRequests.php`, `resources/js/types/global.d.ts`, `tsconfig.json`, `resources/js/components/user-menu-content.tsx`, `resources/js/layouts/auth/auth-simple-layout.tsx`
 - Test: `tests/Feature/LocaleTest.php`, `tests/Unit/TranslationCoverageTest.php`
 
 **Interfaces — Produces:**
+
 - Route `locale.update` (PUT `/locale`, field `locale`), open to guests. Shared prop `locale: 'id' | 'en'`.
 - `translate(locale: AppLocale, key: string, replacements?: Record<string, string | number>): string` and `translatable(key: string): string` (returns the key unchanged; marks texts defined outside a component) in `i18n.ts`, with `type AppLocale = 'id' | 'en'`
 - `useTranslation(): { t(key, replacements?): string; locale: AppLocale; formatNumber(value: number): string }`
@@ -339,6 +345,7 @@ test('emails use the language of the recipient', function () {
 ### Task 5: Translate the starter kit pages
 
 **Files:**
+
 - Modify: everything with visible text in `resources/js/pages`, `resources/js/components/*.tsx` and `resources/js/layouts`; `lang/id.json`
 - Not modified: `resources/js/components/ui/*`, except visible or screen-reader texts passed in from outside
 
@@ -350,15 +357,15 @@ test('emails use the language of the recipient', function () {
 
 - [ ] **Step 3: Add the Indonesian texts.** Use formal, short Indonesian with `Anda`. Fixed terms:
 
-| English | Indonesian | English | Indonesian |
-|---|---|---|---|
-| Log in | Masuk | Log out | Keluar |
-| Username | Username | Password | Kata sandi |
+| English     | Indonesian | English               | Indonesian       |
+| ----------- | ---------- | --------------------- | ---------------- |
+| Log in      | Masuk      | Log out               | Keluar           |
+| Username    | Username   | Password              | Kata sandi       |
 | Remember me | Ingat saya | Forgot your password? | Lupa kata sandi? |
-| Save | Simpan | Cancel | Batal |
-| Settings | Pengaturan | Profile | Profil |
-| Security | Keamanan | Appearance | Tampilan |
-| Dashboard | Dasbor | Passkey | Passkey |
+| Save        | Simpan     | Cancel                | Batal            |
+| Settings    | Pengaturan | Profile               | Profil           |
+| Security    | Keamanan   | Appearance            | Tampilan         |
+| Dashboard   | Dasbor     | Passkey               | Passkey          |
 
 - [ ] **Step 4: Run the coverage test and frontend checks.** Expected: PASS.
 
@@ -371,6 +378,7 @@ test('emails use the language of the recipient', function () {
 ### Task 6: Regions on the server, with the shared list query
 
 **Files:**
+
 - Create: `app/Support/TableQuery.php`, `app/Policies/RegionPolicy.php`, `app/Http/Controllers/Master/RegionController.php`, `app/Http/Requests/Master/RegionRequest.php`, `routes/master.php`, and a placeholder `resources/js/pages/master/regions/index.tsx` that Task 7 completes
 - Modify: `routes/web.php`, `app/Providers/AppServiceProvider.php`, `app/Http/Middleware/HandleInertiaRequests.php`, `resources/js/types/{auth,global.d}.ts`, `lang/id.json`
 - Test: `tests/Feature/Master/RegionTest.php`, `tests/Feature/Master/RegionTableTest.php`
@@ -411,31 +419,31 @@ test('only admins can manage regions', function (string $state) {
 })->with(['owner', 'approver', 'branchUser']);
 ```
 
-| Test | Assertion |
-|---|---|
-| `guests are sent to login` | redirect to `login` |
-| `admins can create a region` | code ` jk1 ` is stored as `JK1`; success toast in the flash data |
-| `region codes are unique` | creating `jk1` when `JK1` exists gives an error on `code` |
-| `a region can keep its own code when updated` | no errors, name changed |
-| `admins can deactivate a region` | `is_active` is false after update |
-| `unused regions can be deleted` | the row is gone |
-| `regions in use cannot be deleted` | with a branch attached: the row remains, error toast, no exception |
-| `abilities are shared with the page` | `auth.can.manageMasterData` is true for admin and false for owner on `dashboard` |
+| Test                                          | Assertion                                                                        |
+| --------------------------------------------- | -------------------------------------------------------------------------------- |
+| `guests are sent to login`                    | redirect to `login`                                                              |
+| `admins can create a region`                  | code `jk1` is stored as `JK1`; success toast in the flash data                   |
+| `region codes are unique`                     | creating `jk1` when `JK1` exists gives an error on `code`                        |
+| `a region can keep its own code when updated` | no errors, name changed                                                          |
+| `admins can deactivate a region`              | `is_active` is false after update                                                |
+| `unused regions can be deleted`               | the row is gone                                                                  |
+| `regions in use cannot be deleted`            | with a branch attached: the row remains, error toast, no exception               |
+| `abilities are shared with the page`          | `auth.can.manageMasterData` is true for admin and false for owner on `dashboard` |
 
 - [ ] **Step 2: Write the failing list tests** in `RegionTableTest`, signed in as admin and asserting on `regions.data`:
 
-| Test | Request | Expected |
-|---|---|---|
-| `searches code and name` | `search=jak` | only `Jakarta` |
-| `treats wildcards literally` | `search=%` with regions `A%B` and `CD` | only `A%B`; same check for `_` |
-| `sorts both ways` | `sort=name`, `sort=-name` | ascending, descending |
-| `ignores unknown sort columns` | `sort=created_at` | default order by `code`, status 200 |
-| `filters by status` | `filter[is_active]=0` | only inactive |
-| `ignores unknown filters and values` | `filter[id]=1&filter[is_active]=x` | all rows |
-| `ignores malformed parameters` | `search[]=x&sort[]=y&filter=abc&per_page[]=1&page[]=2` | status 200, all rows |
-| `limits the page size` | `per_page=1000` | `per_page` is 10 |
-| `shows the last page when the page no longer exists` | 11 regions, `page=9` | `current_page` 2 with 1 row |
-| `keeps the query in page links` | `search=a&page=1` with 11 matches | `next_page_url` contains `search=a` |
+| Test                                                 | Request                                                | Expected                            |
+| ---------------------------------------------------- | ------------------------------------------------------ | ----------------------------------- |
+| `searches code and name`                             | `search=jak`                                           | only `Jakarta`                      |
+| `treats wildcards literally`                         | `search=%` with regions `A%B` and `CD`                 | only `A%B`; same check for `_`      |
+| `sorts both ways`                                    | `sort=name`, `sort=-name`                              | ascending, descending               |
+| `ignores unknown sort columns`                       | `sort=created_at`                                      | default order by `code`, status 200 |
+| `filters by status`                                  | `filter[is_active]=0`                                  | only inactive                       |
+| `ignores unknown filters and values`                 | `filter[id]=1&filter[is_active]=x`                     | all rows                            |
+| `ignores malformed parameters`                       | `search[]=x&sort[]=y&filter=abc&per_page[]=1&page[]=2` | status 200, all rows                |
+| `limits the page size`                               | `per_page=1000`                                        | `per_page` is 10                    |
+| `shows the last page when the page no longer exists` | 11 regions, `page=9`                                   | `current_page` 2 with 1 row         |
+| `keeps the query in page links`                      | `search=a&page=1` with 11 matches                      | `next_page_url` contains `search=a` |
 
 - [ ] **Step 3: Run** `php artisan test --compact tests/Feature/Master`. Expected: FAIL.
 
@@ -452,24 +460,63 @@ test('only admins can manage regions', function (string $state) {
 ### Task 7: Shared table, Regions screen and navigation
 
 **Files:**
+
 - Create: `resources/js/components/data-table/{data-table,data-table-toolbar,data-table-pagination}.tsx`, `resources/js/components/data-table/use-table-query.ts`, `resources/js/components/confirm-dialog.tsx`, `resources/js/components/status-badge.tsx`, `resources/js/components/ui/table.tsx`, `resources/js/pages/master/regions/region-form-dialog.tsx`, `resources/js/types/table.ts`
 - Modify: `resources/js/pages/master/regions/index.tsx`, `resources/js/components/{app-sidebar,nav-main}.tsx`, `resources/js/types/{index,navigation}.ts`, `lang/id.json`
 
 **Interfaces — Consumes:** Task 6 props and routes, `useTranslation`. **Produces**, for every later list:
 
 ```ts
-type Paginated<T> = { data: T[]; current_page: number; last_page: number; per_page: number; from: number | null; to: number | null; total: number };
-type TableState = { search: string; sort: string; filter: Record<string, string>; per_page: number };
-type Column<T> = { key: string; header: string; sortable?: boolean; className?: string; cell: (row: T) => ReactNode };
-type TableFilter = { key: string; label: string; options: { value: string; label: string }[] };
+type Paginated<T> = {
+    data: T[];
+    current_page: number;
+    last_page: number;
+    per_page: number;
+    from: number | null;
+    to: number | null;
+    total: number;
+};
+type TableState = {
+    search: string;
+    sort: string;
+    filter: Record<string, string>;
+    per_page: number;
+};
+type Column<T> = {
+    key: string;
+    header: string;
+    sortable?: boolean;
+    className?: string;
+    cell: (row: T) => ReactNode;
+};
+type TableFilter = {
+    key: string;
+    label: string;
+    options: { value: string; label: string }[];
+};
 
 function DataTable<T extends { id: number }>(props: {
-    rows: Paginated<T>; state: TableState; columns: Column<T>[];
-    filters?: TableFilter[]; searchPlaceholder: string; emptyMessage: string;
+    rows: Paginated<T>;
+    state: TableState;
+    columns: Column<T>[];
+    filters?: TableFilter[];
+    searchPlaceholder: string;
+    emptyMessage: string;
     actions?: ReactNode;
 }): JSX.Element;
-function useTableQuery(state: TableState): { update(changes: Partial<TableState> & { page?: number }): void; isLoading: boolean };
-function ConfirmDialog(props: { open: boolean; onOpenChange(open: boolean): void; title: string; description: string; confirmLabel: string; onConfirm(): void; processing?: boolean }): JSX.Element;
+function useTableQuery(state: TableState): {
+    update(changes: Partial<TableState> & { page?: number }): void;
+    isLoading: boolean;
+};
+function ConfirmDialog(props: {
+    open: boolean;
+    onOpenChange(open: boolean): void;
+    title: string;
+    description: string;
+    confirmLabel: string;
+    onConfirm(): void;
+    processing?: boolean;
+}): JSX.Element;
 ```
 
 - [ ] **Step 1: Build the table.** `update` calls `router.get` on the current path with `preserveState`, `preserveScroll` and `replace`, leaves out empty and default values, and returns to page 1 unless only `page` changes. Search waits 300 ms and cancels a pending request when a newer one starts. Sort headers are buttons and set `aria-sort`. While loading, rows are dimmed and the table has `aria-busy`. Wide tables scroll inside their own container. Footer text: `Showing :from to :to of :total`. All labels are English keys that the table translates.
@@ -491,11 +538,11 @@ function ConfirmDialog(props: { open: boolean; onOpenChange(open: boolean): void
 - [ ] **Step 1: Run `composer ci:check`.** Expected: every step passes.
 
 - [ ] **Step 2: Check in the browser** at `http://dashboard-pcms-v2.test`. Herd serves it, so start no PHP server; if a Vite server is needed, reuse a running one and stop it afterwards. At 1280 and 375 pixels wide, in light and dark mode:
-  1. Log in as `admin`. Create, edit, deactivate and delete a region. Try to delete one used by a branch.
-  2. Search, filter, sort, change page, refresh: the view stays the same. The browser's back button works.
-  3. Switch language on the login page, in the user menu and on a filtered list. No English text remains in Indonesian mode.
-  4. Log in as `owner`, `approver` and `branch`: no master data menu, and `/master/regions` shows 403.
-  5. Set `must_change_password` for one local user and complete the change.
-  6. The browser console shows no errors.
+    1. Log in as `admin`. Create, edit, deactivate and delete a region. Try to delete one used by a branch.
+    2. Search, filter, sort, change page, refresh: the view stays the same. The browser's back button works.
+    3. Switch language on the login page, in the user menu and on a filtered list. No English text remains in Indonesian mode.
+    4. Log in as `owner`, `approver` and `branch`: no master data menu, and `/master/regions` shows 403.
+    5. Set `must_change_password` for one local user and complete the change.
+    6. The browser console shows no errors.
 
 - [ ] **Step 3: Commit any fixes**, then report what was checked and what was not.
