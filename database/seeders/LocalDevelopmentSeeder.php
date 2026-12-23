@@ -2,13 +2,20 @@
 
 namespace Database\Seeders;
 
+use App\Enums\PaymentType;
+use App\Enums\ReportPartType;
 use App\Models\Branch;
 use App\Models\EducationLevel;
+use App\Models\MonthlyReport;
 use App\Models\Region;
+use App\Models\ReportPart;
+use App\Models\ReportPayment;
 use App\Models\Subject;
 use App\Models\SubjectAlias;
 use App\Models\SubRegion;
 use App\Models\User;
+use App\Support\Reports\ReportMonths;
+use Illuminate\Database\Eloquent\Factories\Sequence;
 use Illuminate\Database\Seeder;
 use RuntimeException;
 
@@ -23,7 +30,7 @@ class LocalDevelopmentSeeder extends Seeder
     private const array SPELLINGS = ['TEORI MUSIK' => 'TEORI MUSIC', 'VOKAL' => 'VOCAL', 'SASOPHONE' => 'SAXOPHONE'];
 
     /**
-     * Seed one user per role and a few branches, all with the password "password".
+     * Seed one user per role, all with the password "password", and a few branches and reports.
      */
     public function run(): void
     {
@@ -32,7 +39,7 @@ class LocalDevelopmentSeeder extends Seeder
         }
 
         User::factory()->admin()->create($this->account('admin'));
-        User::factory()->approver()->create($this->account('approver'));
+        $approver = User::factory()->approver()->create($this->account('approver'));
         $owner = User::factory()->owner()->create($this->account('owner'));
 
         $jakarta = Region::factory()->create(['code' => 'JK', 'name' => 'Jakarta']);
@@ -47,7 +54,7 @@ class LocalDevelopmentSeeder extends Seeder
         Branch::factory()->for($westJava)->for($bandung)
             ->create(['code' => 'DGO', 'name' => 'Dago']);
 
-        User::factory()->branchUser($kemang)->create($this->account('branch'));
+        $branchUser = User::factory()->branchUser($kemang)->create($this->account('branch'));
 
         foreach (self::SUBJECTS as $name) {
             Subject::factory()->create(['name' => $name]);
@@ -59,6 +66,46 @@ class LocalDevelopmentSeeder extends Seeder
 
         foreach (['TK', 'SD', 'SMP', 'SMA', 'UNIVERSITAS', 'UMUM'] as $index => $name) {
             EducationLevel::factory()->create(['name' => $name, 'sort_order' => $index + 1]);
+        }
+
+        $latest = ReportMonths::latest();
+        $this->fillReport(MonthlyReport::factory()->for($kemang)->approved()->create([
+            'period' => $latest->subMonths(2), 'submitted_by' => $branchUser, 'approved_by' => $approver,
+        ]), $branchUser, ReportPartType::cases());
+        $this->fillReport(MonthlyReport::factory()->for($kemang)->create(['period' => $latest->subMonth()]), $branchUser, ReportPartType::cases());
+        $this->fillReport(MonthlyReport::factory()->for($kemang)->create(['period' => $latest]), $branchUser, [ReportPartType::Payments, ReportPartType::Subjects]);
+    }
+
+    /**
+     * @param  list<ReportPartType>  $types
+     */
+    private function fillReport(MonthlyReport $report, User $user, array $types): void
+    {
+        foreach ($types as $type) {
+            ReportPart::factory()->for($report, 'report')->for($user)->create([
+                'type' => $type,
+                'original_filename' => $report->expectedFilename($type),
+            ]);
+        }
+
+        if (in_array(ReportPartType::Payments, $types, true)) {
+            ReportPayment::factory()->count(30)->for($report, 'report')->sequence(fn (Sequence $sequence): array => [
+                'type' => $sequence->index % 5 === 0 ? PaymentType::Registration : PaymentType::Course,
+                'order_code' => sprintf('KMG-OR/%s/%03d', $report->period->format('y/m'), $sequence->index + 1),
+            ])->create();
+            $report->recalculateRevenue();
+        }
+
+        if (in_array(ReportPartType::Subjects, $types, true)) {
+            $report->subjectCounts()->createMany(Subject::query()->limit(4)->get()
+                ->map(fn (Subject $subject): array => ['subject_id' => $subject->id, 'students_count' => 12]));
+            $report->update(['active_students_count' => 48]);
+        }
+
+        if (in_array(ReportPartType::EducationLevels, $types, true)) {
+            $report->educationCounts()->createMany(EducationLevel::query()->limit(4)->get()
+                ->map(fn (EducationLevel $level): array => ['education_level_id' => $level->id, 'students_count' => 12]));
+            $report->update(['new_students_count' => 5, 'leaving_students_count' => 2, 'on_leave_students_count' => 1]);
         }
     }
 

@@ -32,6 +32,14 @@ class ReportPart extends Model
     use HasFactory;
 
     /**
+     * @return BelongsTo<MonthlyReport, $this>
+     */
+    public function report(): BelongsTo
+    {
+        return $this->belongsTo(MonthlyReport::class, 'monthly_report_id');
+    }
+
+    /**
      * @return BelongsTo<User, $this>
      */
     public function user(): BelongsTo

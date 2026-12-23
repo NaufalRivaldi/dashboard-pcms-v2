@@ -1,6 +1,7 @@
 import { Link, usePage } from '@inertiajs/react';
 import {
     Building2,
+    FileText,
     GraduationCap,
     LayoutGrid,
     Map,
@@ -25,6 +26,7 @@ import { dashboard } from '@/routes';
 import { index as branchesIndex } from '@/routes/branches';
 import { index as educationLevelsIndex } from '@/routes/education-levels';
 import { index as regionsIndex } from '@/routes/regions';
+import { index as reportsIndex } from '@/routes/reports';
 import { index as subRegionsIndex } from '@/routes/sub-regions';
 import { index as subjectsIndex } from '@/routes/subjects';
 import { index as usersIndex } from '@/routes/users';
@@ -35,6 +37,11 @@ const mainNavItems: NavItem[] = [
         title: translatable('Dashboard'),
         href: dashboard(),
         icon: LayoutGrid,
+    },
+    {
+        title: translatable('Reports'),
+        href: reportsIndex(),
+        icon: FileText,
     },
 ];
 

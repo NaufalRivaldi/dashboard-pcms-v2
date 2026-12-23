@@ -51,6 +51,7 @@ export function FormDialog({
 type DialogFormProps = {
     onSubmit: () => void;
     processing: boolean;
+    submitLabel?: string;
     className?: string;
     children: ReactNode;
 };
@@ -58,6 +59,7 @@ type DialogFormProps = {
 export function DialogForm({
     onSubmit,
     processing,
+    submitLabel,
     className,
     children,
 }: DialogFormProps) {
@@ -80,7 +82,7 @@ export function DialogForm({
                 </DialogClose>
                 <Button type="submit" disabled={processing}>
                     {processing && <Spinner />}
-                    {t('Save')}
+                    {submitLabel ?? t('Save')}
                 </Button>
             </DialogFooter>
         </form>
