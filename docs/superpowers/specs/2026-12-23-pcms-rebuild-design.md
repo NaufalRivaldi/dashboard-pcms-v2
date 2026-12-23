@@ -94,8 +94,8 @@ All tables have `id` and timestamps unless noted. Foreign keys restrict deletion
 | `regions`          | `code` (unique), `name`, `is_active`                                                                                                                        |
 | `sub_regions`      | `code` (unique), `name`, `is_active`                                                                                                                        |
 | `branches`         | `code` (unique), `name`, `region_id`, `sub_region_id`, `owner_id` → users (all three nullable), `latitude`, `longitude` decimal(10,7) nullable, `is_active` |
-| `categories`       | `code` (unique), `name`, `is_active`                                                                                                                        |
-| `subjects`         | `name` (unique), `category_id` (nullable), `is_active`                                                                                                      |
+| `subjects`         | `name` (unique), `is_active`                                                                                                                                |
+| `subject_aliases`  | `subject_id`, `name` (unique): other spellings used in upload files                                                                                         |
 | `education_levels` | `name` (unique), `color` (nullable), `sort_order`                                                                                                           |
 
 Records in use cannot be deleted, only deactivated. There are no soft deletes: the old app has them but no branch was ever deleted. **[Call]**
@@ -163,7 +163,7 @@ Files are text, separated by `;`, values possibly quoted, no header row, possibl
 - LA13 (on leave) is called LA11 inside the old code. The new app only uses LA13.
 - Any invalid line rejects the whole file with a line-by-line error list. Nothing is saved.
 - An LA03 type other than 1 or 2 is an error.
-- Subject names are normalised (upper case, leading `#`, hyphens, spaces). Known synonyms and schedule suffixes such as `WD` and `WEEKEND` are resolved as in the old `MateriNameResolver`. Lines that resolve to the same subject are added together. Unknown subjects are an error and are never created automatically.
+- Subject names are normalised (upper case, leading `#`, hyphens, spaces). Other spellings come from `subject_aliases`; schedule suffixes such as `WD` and `WEEKEND` are resolved as in the old `MateriNameResolver`. Lines that resolve to the same subject are added together. Unknown subjects are an error and are never created automatically.
 - Warnings that do not block: LA06 and LA07 totals differ; new, on-leave or leaving students exceed active students.
 - One upload runs in one database transaction, directly in the request. The largest known file has about 3,600 lines.
 
@@ -204,21 +204,21 @@ A command reads the old database through a separate, read-only connection and fi
 - For approved reports, all six parts get source `migrated`. For drafts, only the parts that exist in the old data do; the others stay missing.
 - 38 approved summaries still have payment detail. It is attached only when its totals equal the approved totals; otherwise the approved totals win and the report is listed. Leftover LA06, LA07, LA09, LA12 and LA13 rows of approved reports are ignored.
 - The branch-months with source data but no summary (9 with payments) become drafts.
-- Skipped: orphans, the 24 demo rows, staging tables, `grade`, `materi_grade`, and the unused duplicate subject 143 (LITTLE MOZART).
+- Skipped: orphans, the 24 demo rows, staging tables, `kategori`, `grade`, `materi_grade`, and the unused duplicate subject 143 (LITTLE MOZART).
 - Two usernames are used twice. The later account gets a suffix. Two branches have unusable coordinates, which become empty.
 - The command ends with a reconciliation: number of reports, revenue and students per year, old against new, plus a list of everything skipped, changed or suspicious.
 
 ## 10. Phases
 
-| #   | Phase                                                                          | Finished when                                                          |
-| --- | ------------------------------------------------------------------------------ | ---------------------------------------------------------------------- |
-| 1   | Foundation: login, roles, branch access, two languages, shared table and forms | See Part 2                                                             |
-| 2   | Master data and users                                                          | An Admin can manage every master table and user                        |
-| 3   | Old data migration                                                             | The reconciliation matches or every difference is explained            |
-| 4   | Reports: six uploads and manual entry                                          | A branch can complete a draft from real files                          |
-| 5   | Submit, approve, return, reopen, emails, PDF                                   | The full flow works for every role                                     |
-| 6   | Dashboard, analysis, compare, reports                                          | Figures match the old app for the same filters                         |
-| 7   | Go-live                                                                        | Old app closed for input, final migration run, reconciliation accepted |
+| #   | Phase                                                                          | Finished when                                                                                             |
+| --- | ------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------- |
+| 1   | Foundation: login, roles, branch access, two languages, shared table and forms | See Part 2                                                                                                |
+| 2   | Master data and users                                                          | An Admin can manage every master table and user. See `2026-12-23-phase-2-master-data-and-users-design.md` |
+| 3   | Old data migration                                                             | The reconciliation matches or every difference is explained                                               |
+| 4   | Reports: six uploads and manual entry                                          | A branch can complete a draft from real files                                                             |
+| 5   | Submit, approve, return, reopen, emails, PDF                                   | The full flow works for every role                                                                        |
+| 6   | Dashboard, analysis, compare, reports                                          | Figures match the old app for the same filters                                                            |
+| 7   | Go-live                                                                        | Old app closed for input, final migration run, reconciliation accepted                                    |
 
 The migration comes before the report screens so that they are built and checked with real numbers.
 
