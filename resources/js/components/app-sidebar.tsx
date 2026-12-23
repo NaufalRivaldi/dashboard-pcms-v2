@@ -15,10 +15,11 @@ import {
 } from '@/components/ui/sidebar';
 import { dashboard } from '@/routes';
 import type { NavItem } from '@/types';
+import { translatable } from '@/lib/i18n';
 
 const mainNavItems: NavItem[] = [
     {
-        title: 'Dashboard',
+        title: translatable('Dashboard'),
         href: dashboard(),
         icon: LayoutGrid,
     },
