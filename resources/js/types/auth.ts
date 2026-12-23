@@ -24,6 +24,7 @@ export type Auth = {
     user: User;
     can: {
         manageMasterData: boolean;
+        manageUsers: boolean;
     };
 };
 

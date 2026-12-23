@@ -245,5 +245,12 @@
     "The name must match the name in the LA07 files.": "Nama harus sama dengan nama di file LA07.",
     "Manage the education levels of students": "Kelola tingkat pendidikan siswa",
     "Search name...": "Cari nama...",
-    "No education levels found.": "Tidak ada tingkat pendidikan yang ditemukan."
+    "No education levels found.": "Tidak ada tingkat pendidikan yang ditemukan.",
+    "Role": "Peran",
+    "Branch": "Cabang",
+    "User updated.": "Pengguna diperbarui.",
+    "A username has only letters, digits, dots, hyphens and underscores.": "Username hanya boleh berisi huruf, angka, titik, tanda hubung, dan garis bawah.",
+    "You cannot change your own role.": "Anda tidak dapat mengubah peran Anda sendiri.",
+    "You cannot deactivate your own account.": "Anda tidak dapat menonaktifkan akun Anda sendiri.",
+    "This user still owns branches (:count). Give them another owner first.": "Pengguna ini masih memiliki cabang (:count). Pindahkan cabang tersebut ke pemilik lain terlebih dahulu."
 }
