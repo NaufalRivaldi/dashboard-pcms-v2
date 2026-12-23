@@ -14,6 +14,14 @@ use RuntimeException;
 
 class LocalDevelopmentSeeder extends Seeder
 {
+    private const array SUBJECTS = [
+        'DRUM', 'KEYBOARD', 'PIANO POP', 'PIANO KLASIK', 'VOCAL', 'BIOLA', 'GITAR KLASIK', 'GITAR BASS', 'GITAR ELEKTRIK',
+        'TEORI MUSIC', 'FLUTE', 'LITTLE MOZART', 'MUSIC DIGITAL', 'PERFORMANCE CLASS', 'SAXOPHONE', 'UKULELE', 'KELAS BAND',
+        'ENSAMBLE BIOLA', 'EKSTRAKURIKULER', 'HOBY', 'CHOIR',
+    ];
+
+    private const array SPELLINGS = ['TEORI MUSIK' => 'TEORI MUSIC', 'VOKAL' => 'VOCAL', 'SASOPHONE' => 'SAXOPHONE'];
+
     /**
      * Seed one user per role and a few branches, all with the password "password".
      */
@@ -41,8 +49,13 @@ class LocalDevelopmentSeeder extends Seeder
 
         User::factory()->branchUser($kemang)->create($this->account('branch'));
 
-        Subject::factory()->createMany([['name' => 'DRUM'], ['name' => 'PIANO KLASIK'], ['name' => 'BIOLA']]);
-        Subject::factory()->has(SubjectAlias::factory()->state(['name' => 'VOKAL']), 'aliases')->create(['name' => 'VOCAL']);
+        foreach (self::SUBJECTS as $name) {
+            Subject::factory()->create(['name' => $name]);
+        }
+
+        foreach (self::SPELLINGS as $spelling => $name) {
+            SubjectAlias::factory()->for(Subject::query()->where('name', $name)->sole())->create(['name' => $spelling]);
+        }
 
         foreach (['TK', 'SD', 'SMP', 'SMA', 'UNIVERSITAS', 'UMUM'] as $index => $name) {
             EducationLevel::factory()->create(['name' => $name, 'sort_order' => $index + 1]);
