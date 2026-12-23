@@ -2,10 +2,10 @@
 
 namespace App\Policies;
 
-use App\Models\Region;
 use App\Models\User;
+use Illuminate\Database\Eloquent\Model;
 
-class RegionPolicy
+class MasterDataPolicy
 {
     public function viewAny(User $user): bool
     {
@@ -17,12 +17,12 @@ class RegionPolicy
         return $user->can('manage-master-data');
     }
 
-    public function update(User $user, Region $region): bool
+    public function update(User $user, Model $record): bool
     {
         return $user->can('manage-master-data');
     }
 
-    public function delete(User $user, Region $region): bool
+    public function delete(User $user, Model $record): bool
     {
         return $user->can('manage-master-data');
     }

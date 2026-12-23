@@ -179,5 +179,9 @@
     "Previous page": "Halaman sebelumnya",
     "Next page": "Halaman berikutnya",
     "Page :page": "Halaman :page",
-    "This action is unauthorized.": "Anda tidak memiliki akses ke halaman ini."
+    "This action is unauthorized.": "Anda tidak memiliki akses ke halaman ini.",
+    "Sub-region created.": "Sub-wilayah dibuat.",
+    "Sub-region updated.": "Sub-wilayah diperbarui.",
+    "Sub-region deleted.": "Sub-wilayah dihapus.",
+    "This sub-region is still used by branches. Deactivate it instead.": "Sub-wilayah ini masih digunakan oleh cabang. Nonaktifkan saja."
 }

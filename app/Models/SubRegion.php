@@ -2,8 +2,10 @@
 
 namespace App\Models;
 
+use App\Policies\MasterDataPolicy;
 use Database\Factories\SubRegionFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -18,6 +20,7 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $updated_at
  */
 #[Fillable(['code', 'name', 'is_active'])]
+#[UsePolicy(MasterDataPolicy::class)]
 class SubRegion extends Model
 {
     /** @use HasFactory<SubRegionFactory> */

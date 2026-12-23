@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Master;
 
+use App\Concerns\DeletesUnusedRecords;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Master\RegionRequest;
 use App\Models\Region;
@@ -14,6 +15,8 @@ use Inertia\Response;
 
 class RegionController extends Controller
 {
+    use DeletesUnusedRecords;
+
     /**
      * Show the list of regions.
      */
@@ -63,19 +66,10 @@ class RegionController extends Controller
     {
         Gate::authorize('delete', $region);
 
-        if ($region->branches()->exists()) {
-            Inertia::flash('toast', [
-                'type' => 'error',
-                'message' => __('This region is still used by branches. Deactivate it instead.'),
-            ]);
-
-            return back();
-        }
-
-        $region->delete();
-
-        Inertia::flash('toast', ['type' => 'success', 'message' => __('Region deleted.')]);
-
-        return back();
+        return $this->deleteUnused(
+            $region,
+            deletedMessage: __('Region deleted.'),
+            inUseMessage: __('This region is still used by branches. Deactivate it instead.'),
+        );
     }
 }
