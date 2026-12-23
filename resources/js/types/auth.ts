@@ -1,3 +1,5 @@
+import type { AppLocale } from '@/lib/i18n';
+
 export type UserRole = 'admin' | 'owner' | 'approver' | 'branch_user';
 
 export type User = {
@@ -10,7 +12,7 @@ export type User = {
     role: UserRole;
     is_active: boolean;
     must_change_password: boolean;
-    locale: 'id' | 'en';
+    locale: AppLocale;
     branch_id: number | null;
     two_factor_enabled?: boolean;
     created_at: string;

@@ -1,5 +1,6 @@
 import { Link, router } from '@inertiajs/react';
 import { LogOut, Settings } from 'lucide-react';
+import LanguageSwitcher from '@/components/language-switcher';
 import {
     DropdownMenuGroup,
     DropdownMenuItem,
@@ -45,6 +46,8 @@ export function UserMenuContent({ user }: Props) {
                     </Link>
                 </DropdownMenuItem>
             </DropdownMenuGroup>
+            <DropdownMenuSeparator />
+            <LanguageSwitcher variant="menu" />
             <DropdownMenuSeparator />
             <DropdownMenuItem asChild>
                 <Link
