@@ -1,0 +1,209 @@
+<?php
+
+namespace App\Support;
+
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Http\Request;
+
+/**
+ * Searches, filters, sorts and pages a list from the URL. Anything the list did not declare is ignored.
+ *
+ * @template TModel of Model
+ */
+final class TableQuery
+{
+    private const array PAGE_SIZES = [10, 25, 50, 100];
+
+    /** @var list<literal-string> */
+    private array $searchable = [];
+
+    /** @var list<string> */
+    private array $sortable = [];
+
+    private string $defaultSort = 'id';
+
+    /** @var array<string, list<string>> */
+    private array $filterable = [];
+
+    /**
+     * @param  Builder<TModel>  $query
+     */
+    private function __construct(
+        private readonly Builder $query,
+        private readonly Request $request,
+    ) {}
+
+    /**
+     * @template TQueryModel of Model
+     *
+     * @param  Builder<TQueryModel>  $query
+     * @return self<TQueryModel>
+     */
+    public static function for(Builder $query, Request $request): self
+    {
+        return new self($query, $request);
+    }
+
+    /**
+     * @param  literal-string  ...$columns
+     * @return $this
+     */
+    public function searchable(string ...$columns): self
+    {
+        $this->searchable = array_values($columns);
+
+        return $this;
+    }
+
+    /**
+     * @param  list<string>  $columns
+     * @param  string  $default  A column, prefixed with "-" for descending order.
+     * @return $this
+     */
+    public function sortable(array $columns, string $default): self
+    {
+        $this->sortable = $columns;
+        $this->defaultSort = $default;
+
+        return $this;
+    }
+
+    /**
+     * @param  array<string, list<string>>  $filters  Accepted values per column.
+     * @return $this
+     */
+    public function filterable(array $filters): self
+    {
+        $this->filterable = $filters;
+
+        return $this;
+    }
+
+    /**
+     * @return LengthAwarePaginator<int, TModel>
+     */
+    public function paginate(): LengthAwarePaginator
+    {
+        $query = $this->query->clone();
+
+        $this->applySearch($query);
+        $this->applyFilters($query);
+        $this->applySort($query);
+
+        $rows = $query->paginate($this->perPage())->withQueryString();
+
+        if ($rows->currentPage() <= $rows->lastPage()) {
+            return $rows;
+        }
+
+        return $query->paginate($this->perPage(), page: $rows->lastPage())->withQueryString();
+    }
+
+    /**
+     * @return array{search: string, sort: string, filter: array<string, string>, per_page: int}
+     */
+    public function state(): array
+    {
+        return [
+            'search' => $this->search(),
+            'sort' => $this->sort(),
+            'filter' => $this->filters(),
+            'per_page' => $this->perPage(),
+        ];
+    }
+
+    /**
+     * @param  Builder<TModel>  $query
+     */
+    private function applySearch(Builder $query): void
+    {
+        if ($this->search() === '' || $this->searchable === []) {
+            return;
+        }
+
+        // SQLite and MySQL have different default escape characters, so the query names its own.
+        $pattern = '%'.str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $this->search()).'%';
+
+        $query->where(function (Builder $query) use ($pattern): void {
+            foreach ($this->searchable as $column) {
+                $query->orWhereRaw("{$column} like ? escape '!'", [$pattern]);
+            }
+        });
+    }
+
+    /**
+     * @param  Builder<TModel>  $query
+     */
+    private function applyFilters(Builder $query): void
+    {
+        foreach ($this->filters() as $column => $value) {
+            $query->where($query->qualifyColumn($column), $value);
+        }
+    }
+
+    /**
+     * @param  Builder<TModel>  $query
+     */
+    private function applySort(Builder $query): void
+    {
+        $sort = $this->sort();
+
+        $query
+            ->orderBy($query->qualifyColumn($this->columnOf($sort)), str_starts_with($sort, '-') ? 'desc' : 'asc')
+            ->orderBy($query->getModel()->getQualifiedKeyName());
+    }
+
+    private function search(): string
+    {
+        $search = $this->request->query('search');
+
+        return is_string($search) ? trim($search) : '';
+    }
+
+    private function sort(): string
+    {
+        $sort = $this->request->query('sort');
+
+        return is_string($sort) && in_array($this->columnOf($sort), $this->sortable, true)
+            ? $sort
+            : $this->defaultSort;
+    }
+
+    private function columnOf(string $sort): string
+    {
+        return str_starts_with($sort, '-') ? substr($sort, 1) : $sort;
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    private function filters(): array
+    {
+        $requested = $this->request->query('filter');
+
+        if (! is_array($requested)) {
+            return [];
+        }
+
+        $filters = [];
+
+        foreach ($this->filterable as $column => $acceptedValues) {
+            $value = $requested[$column] ?? null;
+
+            if (is_string($value) && in_array($value, $acceptedValues, true)) {
+                $filters[$column] = $value;
+            }
+        }
+
+        return $filters;
+    }
+
+    private function perPage(): int
+    {
+        $perPage = filter_var($this->request->query('per_page'), FILTER_VALIDATE_INT);
+
+        return in_array($perPage, self::PAGE_SIZES, true) ? $perPage : self::PAGE_SIZES[0];
+    }
+}

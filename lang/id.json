@@ -150,5 +150,10 @@
     "Toggle sidebar": "Buka atau tutup bilah samping",
     "Navigation menu": "Menu navigasi",
     "Main navigation of the application": "Navigasi utama aplikasi",
-    "Breadcrumb": "Jejak navigasi"
+    "Breadcrumb": "Jejak navigasi",
+    "Regions": "Wilayah",
+    "Region created.": "Wilayah dibuat.",
+    "Region updated.": "Wilayah diperbarui.",
+    "Region deleted.": "Wilayah dihapus.",
+    "This region is still used by branches. Deactivate it instead.": "Wilayah ini masih digunakan oleh cabang. Nonaktifkan saja."
 }

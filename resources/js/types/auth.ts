@@ -22,6 +22,9 @@ export type User = {
 
 export type Auth = {
     user: User;
+    can: {
+        manageMasterData: boolean;
+    };
 };
 
 export type Passkey = {
