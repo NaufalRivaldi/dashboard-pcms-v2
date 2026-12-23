@@ -1,9 +1,17 @@
+export type UserRole = 'admin' | 'owner' | 'approver' | 'branch_user';
+
 export type User = {
     id: number;
     name: string;
+    username: string;
     email: string;
     avatar?: string;
     email_verified_at: string | null;
+    role: UserRole;
+    is_active: boolean;
+    must_change_password: boolean;
+    locale: 'id' | 'en';
+    branch_id: number | null;
     two_factor_enabled?: boolean;
     created_at: string;
     updated_at: string;
