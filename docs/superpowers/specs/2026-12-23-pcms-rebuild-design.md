@@ -82,7 +82,7 @@ Measured on the local copy of the old database (MySQL 8.4).
 
 ## 5. Database
 
-MySQL 8.4 with InnoDB and `utf8mb4`, for local development and production. **[Call]** Tests keep using in-memory SQLite.
+Postgres 17 with UTF-8, for local development and production. **[Agreed, 2026-12-23; replaces MySQL]** Tests keep using in-memory SQLite and are also run on Postgres when queries change. The old database stays on MySQL, so the Phase 3 import reads from MySQL and writes to Postgres.
 
 All tables have `id` and timestamps unless noted. Foreign keys restrict deletion unless noted.
 
@@ -234,7 +234,7 @@ Out: all other master screens and user management (Phase 2).
 
 ## 12. Data
 
-Local development moves to MySQL. `.env.example` and automated checks must keep working without a MySQL server, so the example file stays on SQLite and the MySQL settings are documented in it. `CLAUDE.md` is updated to match.
+Local development moves to Postgres. `.env.example` and automated checks must keep working without a Postgres server, so the example file stays on SQLite and the Postgres settings are documented in it. `CLAUDE.md` is updated to match.
 
 Migrations, models and factories for `regions`, `sub_regions` and `branches`, and the extra `users` columns. A local seeder creates one user per role and a few branches. It must refuse to run in production.
 

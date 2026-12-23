@@ -99,3 +99,9 @@ describe('as an admin', function () {
         expect($region->fresh())->not->toBeNull();
     });
 });
+
+test('an id that cannot exist is not found', function (string $id) {
+    $this->actingAs(User::factory()->admin()->create())
+        ->delete("/master/regions/{$id}")
+        ->assertNotFound();
+})->with(['abc', '99999999999999999999']);

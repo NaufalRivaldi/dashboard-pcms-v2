@@ -9,7 +9,8 @@ use Inertia\Inertia;
 
 trait DeletesUnusedRecords
 {
-    private const string INTEGRITY_VIOLATION = '23000';
+    /** The SQLSTATE class of broken constraints. Databases use different codes within it. */
+    private const string INTEGRITY_VIOLATION = '23';
 
     /**
      * Delete a record, unless the foreign keys show that something still refers to it.
@@ -19,7 +20,7 @@ trait DeletesUnusedRecords
         try {
             $record->deleteOrFail();
         } catch (QueryException $exception) {
-            if ($exception->getCode() !== self::INTEGRITY_VIOLATION) {
+            if (! str_starts_with((string) $exception->getCode(), self::INTEGRITY_VIOLATION)) {
                 throw $exception;
             }
 

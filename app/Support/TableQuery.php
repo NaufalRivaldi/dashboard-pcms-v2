@@ -138,16 +138,16 @@ final class TableQuery
             return;
         }
 
-        // SQLite and MySQL have different default escape characters, so the query names its own.
-        $pattern = '%'.str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $this->search()).'%';
+        // Postgres compares letter case and SQLite has no default escape character, so the query handles both itself.
+        $pattern = '%'.str_replace(['!', '%', '_'], ['!!', '!%', '!_'], mb_strtolower($this->search())).'%';
 
         $query->where(function (Builder $query) use ($pattern): void {
             foreach ($this->searchable as $column) {
-                $query->orWhereRaw("{$column} like ? escape '!'", [$pattern]);
+                $query->orWhereRaw("lower({$column}) like ? escape '!'", [$pattern]);
             }
 
             foreach ($this->searchableRelations as $relation => $column) {
-                $query->orWhereHas($relation, fn (Builder $query) => $query->whereRaw("{$column} like ? escape '!'", [$pattern]));
+                $query->orWhereHas($relation, fn (Builder $query) => $query->whereRaw("lower({$column}) like ? escape '!'", [$pattern]));
             }
         });
     }

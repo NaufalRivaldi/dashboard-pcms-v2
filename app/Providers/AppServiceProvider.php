@@ -7,6 +7,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 
@@ -27,6 +28,18 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->configureDefaults();
         $this->configureGates();
+        $this->configureRoutePatterns();
+    }
+
+    /**
+     * Postgres reports an error for an id that is not a valid number, so those URLs do not match a route.
+     */
+    private function configureRoutePatterns(): void
+    {
+        Route::patterns(array_fill_keys(
+            ['branch', 'education_level', 'passkey', 'region', 'sub_region', 'subject', 'user'],
+            '[0-9]{1,18}',
+        ));
     }
 
     private function configureGates(): void

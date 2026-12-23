@@ -114,7 +114,7 @@ Admins only, for every screen and action. Other roles get a 403 and do not see t
 
 Tests cover, for every screen: access per role, create, edit, validation, refused and allowed deletion, search and filters. In addition: spelling conflicts, renaming, inactive choices, role and branch combinations, the own-account rules, temporary passwords, and that a reset user can sign in and must change the password.
 
-Phase 2 is done when these pass, `composer ci:check` is clean, and every screen has been used in the browser on desktop and phone widths, in both languages. It also needs a run on MySQL, which Phase 1 still lacks.
+Phase 2 is done when these pass, `composer ci:check` is clean, and every screen has been used in the browser on desktop and phone widths, in both languages. It also needs a run on Postgres, together with Phase 1.
 
 ## 10. Effects on later phases
 
