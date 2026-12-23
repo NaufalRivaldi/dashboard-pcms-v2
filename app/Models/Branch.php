@@ -68,6 +68,14 @@ class Branch extends Model
     }
 
     /**
+     * @return HasMany<MonthlyReport, $this>
+     */
+    public function reports(): HasMany
+    {
+        return $this->hasMany(MonthlyReport::class);
+    }
+
+    /**
      * The only place that decides which branches a user may see.
      *
      * @param  Builder<Branch>  $query

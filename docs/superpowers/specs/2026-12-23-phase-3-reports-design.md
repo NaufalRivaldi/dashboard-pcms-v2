@@ -1,6 +1,6 @@
 # Phase 3: monthly reports, design
 
-Date: 2026-12-23. Status: waiting for approval.
+Date: 2026-12-23. Status: approved 2026-12-23.
 
 This is the detailed design of Phase 3 of `2026-12-23-pcms-rebuild-design.md` (the main design). Its rules still apply: roles, languages, file formats and the shared table.
 

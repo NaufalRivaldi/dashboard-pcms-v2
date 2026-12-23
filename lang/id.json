@@ -277,5 +277,9 @@
     "Search name, username or email...": "Cari nama, username, atau email...",
     "No users found.": "Tidak ada pengguna yang ditemukan.",
     "Reset access": "Atur ulang akses",
-    ":name gets a new temporary password. Two-factor sign-in and passkeys are removed.": ":name mendapat kata sandi sementara baru. Autentikasi dua faktor dan passkey dihapus."
+    ":name gets a new temporary password. Two-factor sign-in and passkeys are removed.": ":name mendapat kata sandi sementara baru. Autentikasi dua faktor dan passkey dihapus.",
+    "Subjects count :subjects students, education levels count :levels.": "Jumlah siswa per materi :subjects, sedangkan per tingkat pendidikan :levels.",
+    "There are more new students than active students.": "Siswa baru lebih banyak daripada siswa aktif.",
+    "There are more leaving students than active students.": "Siswa keluar lebih banyak daripada siswa aktif.",
+    "There are more students on leave than active students.": "Siswa cuti lebih banyak daripada siswa aktif."
 }

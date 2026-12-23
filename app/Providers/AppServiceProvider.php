@@ -37,7 +37,7 @@ class AppServiceProvider extends ServiceProvider
     private function configureRoutePatterns(): void
     {
         Route::patterns(array_fill_keys(
-            ['branch', 'education_level', 'passkey', 'region', 'sub_region', 'subject', 'user'],
+            ['branch', 'education_level', 'passkey', 'payment', 'region', 'report', 'sub_region', 'subject', 'user'],
             '[0-9]{1,18}',
         ));
     }
