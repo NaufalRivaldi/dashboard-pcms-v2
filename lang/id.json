@@ -307,5 +307,14 @@
     "File uploaded.": "File diunggah.",
     "Report deleted.": "Laporan dihapus.",
     "Month": "Bulan",
-    "File": "File"
+    "File": "File",
+    "Registration": "Pendaftaran",
+    "Course": "Kursus",
+    "Students": "Jumlah siswa",
+    "Type": "Jenis",
+    "Payer": "Pembayar",
+    "Amount": "Nominal",
+    "Numbers saved.": "Angka disimpan.",
+    "Payment updated.": "Pembayaran diperbarui.",
+    "Payment deleted.": "Pembayaran dihapus."
 }

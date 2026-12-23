@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -121,6 +122,22 @@ class MonthlyReport extends Model
             'registration_revenue' => $this->sumPayments(PaymentType::Registration),
             'course_revenue' => $this->sumPayments(PaymentType::Course),
         ]);
+    }
+
+    /**
+     * The subjects or education levels whose students can be entered. An inactive subject stays while the report uses it.
+     *
+     * @return Collection<int, Subject>|Collection<int, EducationLevel>
+     */
+    public function countableRecords(ReportPartType $type): Collection
+    {
+        return $type === ReportPartType::Subjects
+            ? Subject::query()
+                ->where('is_active', true)
+                ->orWhereIn('id', $this->subjectCounts()->select('subject_id'))
+                ->orderBy('name')
+                ->get(['id', 'name'])
+            : EducationLevel::query()->orderBy('sort_order')->orderBy('name')->get(['id', 'name']);
     }
 
     public function expectedFilename(ReportPartType $type): string

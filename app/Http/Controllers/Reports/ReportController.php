@@ -125,6 +125,10 @@ class ReportController extends Controller
                     ->values(),
                 'warnings' => $report->warnings(),
             ],
+            'options' => [
+                'subjects' => $report->countableRecords(ReportPartType::Subjects),
+                'education_levels' => $report->countableRecords(ReportPartType::EducationLevels),
+            ],
             'can' => [
                 'update' => $request->user()->can('update', $report),
                 'delete' => $request->user()->can('delete', $report),
