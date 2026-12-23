@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\Branch;
+use App\Models\EducationLevel;
 use App\Models\Region;
 use App\Models\Subject;
 use App\Models\SubjectAlias;
@@ -42,6 +43,10 @@ class LocalDevelopmentSeeder extends Seeder
 
         Subject::factory()->createMany([['name' => 'DRUM'], ['name' => 'PIANO KLASIK'], ['name' => 'BIOLA']]);
         Subject::factory()->has(SubjectAlias::factory()->state(['name' => 'VOKAL']), 'aliases')->create(['name' => 'VOCAL']);
+
+        foreach (['TK', 'SD', 'SMP', 'SMA', 'UNIVERSITAS', 'UMUM'] as $index => $name) {
+            EducationLevel::factory()->create(['name' => $name, 'sort_order' => $index + 1]);
+        }
     }
 
     /**

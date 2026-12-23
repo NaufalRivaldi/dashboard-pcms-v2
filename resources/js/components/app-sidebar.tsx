@@ -1,5 +1,12 @@
 import { Link, usePage } from '@inertiajs/react';
-import { Building2, LayoutGrid, Map, MapPin, Music } from 'lucide-react';
+import {
+    Building2,
+    GraduationCap,
+    LayoutGrid,
+    Map,
+    MapPin,
+    Music,
+} from 'lucide-react';
 import AppLogo from '@/components/app-logo';
 import { NavMain } from '@/components/nav-main';
 import { NavUser } from '@/components/nav-user';
@@ -15,6 +22,7 @@ import {
 import { translatable } from '@/lib/i18n';
 import { dashboard } from '@/routes';
 import { index as branchesIndex } from '@/routes/branches';
+import { index as educationLevelsIndex } from '@/routes/education-levels';
 import { index as regionsIndex } from '@/routes/regions';
 import { index as subRegionsIndex } from '@/routes/sub-regions';
 import { index as subjectsIndex } from '@/routes/subjects';
@@ -54,6 +62,12 @@ export function AppSidebar() {
             title: translatable('Subjects'),
             href: subjectsIndex(),
             icon: Music,
+            visible: can.manageMasterData,
+        },
+        {
+            title: translatable('Education levels'),
+            href: educationLevelsIndex(),
+            icon: GraduationCap,
             visible: can.manageMasterData,
         },
     ];

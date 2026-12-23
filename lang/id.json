@@ -229,5 +229,21 @@
     "Upload files are matched by the name and the other spellings.": "File unggahan dicocokkan dengan nama dan ejaan lainnya.",
     "Manage the subjects and how files spell them": "Kelola materi dan ejaannya di dalam file",
     "Search name or spelling...": "Cari nama atau ejaan...",
-    "No subjects found.": "Tidak ada materi yang ditemukan."
+    "No subjects found.": "Tidak ada materi yang ditemukan.",
+    "Education levels": "Tingkat pendidikan",
+    "Education level created.": "Tingkat pendidikan dibuat.",
+    "Education level updated.": "Tingkat pendidikan diperbarui.",
+    "Education level deleted.": "Tingkat pendidikan dihapus.",
+    "This education level is still in use and cannot be deleted.": "Tingkat pendidikan ini masih digunakan dan tidak dapat dihapus.",
+    "Color": "Warna",
+    "Order": "Urutan",
+    "No color": "Tanpa warna",
+    "Lists and charts follow this order, lowest first.": "Daftar dan grafik mengikuti urutan ini, dimulai dari yang terkecil.",
+    "Edit education level": "Ubah tingkat pendidikan",
+    "New education level": "Tingkat pendidikan baru",
+    "Delete education level": "Hapus tingkat pendidikan",
+    "The name must match the name in the LA07 files.": "Nama harus sama dengan nama di file LA07.",
+    "Manage the education levels of students": "Kelola tingkat pendidikan siswa",
+    "Search name...": "Cari nama...",
+    "No education levels found.": "Tidak ada tingkat pendidikan yang ditemukan."
 }

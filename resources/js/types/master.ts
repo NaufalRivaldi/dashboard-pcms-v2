@@ -37,3 +37,10 @@ export type Subject = {
     is_active: boolean;
     aliases: string[];
 };
+
+export type EducationLevel = {
+    id: number;
+    name: string;
+    color: string | null;
+    sort_order: number;
+};
