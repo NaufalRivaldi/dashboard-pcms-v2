@@ -56,7 +56,7 @@ export function ChartLegend({ labels }: { labels: string[] }) {
     }
 
     return (
-        <ul className="mb-3 flex flex-wrap gap-x-4 gap-y-1 text-sm">
+        <ul className="mb-3 flex flex-wrap gap-x-4 gap-y-1 text-sm print:break-after-avoid">
             {labels.map((label, index) => (
                 <li key={index} className="flex items-center gap-1.5">
                     <svg viewBox="-6 -6 12 12" className="size-3" aria-hidden>

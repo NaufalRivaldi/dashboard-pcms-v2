@@ -52,7 +52,7 @@ export default function DataTablePagination({
                 })}
             </p>
 
-            <div className="flex flex-wrap items-center justify-center gap-3">
+            <div className="flex flex-wrap items-center justify-center gap-3 print:hidden">
                 <Select
                     value={String(per_page)}
                     onValueChange={(value) => onPageSizeChange(Number(value))}

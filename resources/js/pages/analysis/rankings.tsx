@@ -4,7 +4,6 @@ import BreakdownChart from '@/components/charts/breakdown-chart';
 import ChartCard from '@/components/charts/chart-card';
 import RevenueChart from '@/components/charts/revenue-chart';
 import FormField from '@/components/form-field';
-import Heading from '@/components/heading';
 import {
     Select,
     SelectContent,
@@ -17,6 +16,7 @@ import { translatable } from '@/lib/i18n';
 import EmptyFigures from '@/pages/analysis/empty-figures';
 import FigureTable from '@/pages/analysis/figure-table';
 import FilterForm from '@/pages/analysis/filter-form';
+import PrintableHeading from '@/pages/analysis/printable-heading';
 import {
     convertRange,
     PeriodField,
@@ -141,7 +141,7 @@ function RankingCharts({ ranking }: { ranking: Ranking }) {
     );
 
     return (
-        <div className="grid gap-6">
+        <div className="grid gap-6 print:block">
             <ChartCard
                 title={t('Revenue')}
                 chart={
@@ -234,7 +234,7 @@ export default function Rankings({ ranking, ...filter }: Props) {
             <Head title={t('Rankings')} />
 
             <div className="px-4 py-6">
-                <Heading
+                <PrintableHeading
                     title={t('Rankings')}
                     description={t(
                         'Only branches with an approved report in the period take part',

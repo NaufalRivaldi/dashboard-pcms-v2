@@ -4,7 +4,6 @@ import ChartCard from '@/components/charts/chart-card';
 import RevenueChart from '@/components/charts/revenue-chart';
 import TrendChart from '@/components/charts/trend-chart';
 import FormField from '@/components/form-field';
-import Heading from '@/components/heading';
 import { useTranslation } from '@/hooks/use-translation';
 import {
     branchGroupLabels,
@@ -17,6 +16,7 @@ import EmptyFigures from '@/pages/analysis/empty-figures';
 import FigureTable from '@/pages/analysis/figure-table';
 import FilterForm from '@/pages/analysis/filter-form';
 import { GroupRecordSelect, GroupSelect } from '@/pages/analysis/group-selects';
+import PrintableHeading from '@/pages/analysis/printable-heading';
 import RangeFields, { RangeText } from '@/pages/analysis/range-fields';
 import { index } from '@/routes/analysis';
 import type {
@@ -143,7 +143,7 @@ function AnalysisCharts({
     const headers = [t('Period'), t('Branches reported')];
 
     return (
-        <div className="grid gap-6">
+        <div className="grid gap-6 print:block">
             <ChartCard
                 title={t('Revenue')}
                 chart={
@@ -286,7 +286,7 @@ export default function AnalysisIndex({ figures, ...filter }: Props) {
             <Head title={t('Analysis')} />
 
             <div className="px-4 py-6">
-                <Heading
+                <PrintableHeading
                     title={t('Analysis')}
                     description={t('Approved numbers of active branches')}
                 />

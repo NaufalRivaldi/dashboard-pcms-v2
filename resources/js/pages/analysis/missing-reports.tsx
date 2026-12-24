@@ -1,12 +1,12 @@
 import { Head, Link, router } from '@inertiajs/react';
 import { useMemo } from 'react';
 import DataTable from '@/components/data-table/data-table';
-import Heading from '@/components/heading';
 import { MonthSelect, YearSelect } from '@/components/period-selects';
 import { Badge } from '@/components/ui/badge';
 import { useTranslation } from '@/hooks/use-translation';
 import { translatable } from '@/lib/i18n';
 import { reportPartLabels, toFilterOptions } from '@/lib/reports';
+import PrintableHeading from '@/pages/analysis/printable-heading';
 import { index } from '@/routes/missing-reports';
 import { show } from '@/routes/reports';
 import type {
@@ -74,8 +74,16 @@ export default function MissingReports({
     branches,
     table,
 }: Props) {
-    const { t } = useTranslation();
+    const { t, formatPeriod } = useTranslation();
     const pageQuery = useMemo(() => ({ period }), [period]);
+
+    const choices = [
+        formatPeriod(period),
+        ...(table.filter.state
+            ? [t(stateLabels[table.filter.state as MissingReportState])]
+            : []),
+        ...(table.search ? [`"${table.search}"`] : []),
+    ];
 
     const describeMissing = ({ state, missing_parts }: MissingReport) => {
         if (state === 'not_started') {
@@ -137,12 +145,16 @@ export default function MissingReports({
             <Head title={t('Missing reports')} />
 
             <div className="px-4 py-6">
-                <Heading
+                <PrintableHeading
                     title={t('Missing reports')}
                     description={t(
                         'Active branches that have not submitted their report',
                     )}
                 />
+
+                <p className="mb-4 hidden font-medium print:block">
+                    {choices.join(', ')}
+                </p>
 
                 <DataTable
                     rows={branches}

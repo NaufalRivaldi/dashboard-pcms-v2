@@ -51,7 +51,7 @@ export default function DataTableToolbar({
     };
 
     return (
-        <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center print:hidden">
             <div className="relative w-full sm:max-w-xs">
                 <Search
                     className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"

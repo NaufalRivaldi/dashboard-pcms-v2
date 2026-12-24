@@ -38,8 +38,9 @@ export function useTranslation(): UseTranslationReturn {
             new Intl.NumberFormat(locale, {
                 style: 'currency',
                 currency: 'IDR',
-                minimumFractionDigits: 0,
+                minimumFractionDigits: 2,
                 maximumFractionDigits: 2,
+                trailingZeroDisplay: 'stripIfInteger',
             }).format(Number(amount)),
         [locale],
     );
