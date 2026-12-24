@@ -1,6 +1,6 @@
 # Phase 6: moving the old data, design
 
-Date: 2026-12-24. Status: waiting for approval.
+Date: 2026-12-24. Status: approved and built.
 
 This is the detailed design of Phase 6 of `2026-12-23-pcms-rebuild-design.md` (the main design, section 9). Where the two differ, this document wins.
 
