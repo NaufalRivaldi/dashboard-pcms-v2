@@ -379,5 +379,11 @@
     "Fill these parts first: :parts.": "Isi bagian ini terlebih dahulu: :parts.",
     "Confirm that these are zero: :parts.": "Konfirmasi bahwa bagian ini nol: :parts.",
     "Note": "Catatan",
-    "This report has changed in the meantime. Check it again before you continue.": "Laporan ini sudah berubah. Periksa kembali sebelum melanjutkan."
+    "This report has changed in the meantime. Check it again before you continue.": "Laporan ini sudah berubah. Periksa kembali sebelum melanjutkan.",
+    "By": "Oleh",
+    "The report is a draft again. Correct it and submit it once more.": "Laporan kembali menjadi draf. Perbaiki lalu ajukan lagi.",
+    "Reports waiting for approval": "Laporan menunggu persetujuan",
+    "submitted on :date": "diajukan :date",
+    "And :count more.": "Dan :count lainnya.",
+    "Open the list": "Buka daftar"
 }

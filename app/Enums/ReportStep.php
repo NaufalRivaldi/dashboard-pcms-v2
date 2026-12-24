@@ -42,6 +42,14 @@ enum ReportStep: string
         };
     }
 
+    /**
+     * Whether the branch must hear about it, because someone else decided about its report.
+     */
+    public function informsBranch(): bool
+    {
+        return in_array($this, [self::Return, self::Approve, self::Reopen], true);
+    }
+
     public function needsNote(): bool
     {
         return $this === self::Return || $this === self::Reopen;

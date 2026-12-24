@@ -6,11 +6,15 @@ use App\Enums\ReportPartSource;
 use App\Enums\ReportPartType;
 use App\Enums\ReportStatus;
 use App\Enums\ReportStep;
+use App\Enums\UserRole;
 use App\Models\MonthlyReport;
 use App\Models\ReportPart;
 use App\Models\User;
+use App\Notifications\ReportStepTaken;
 use App\Support\Reports\PartData;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -46,12 +50,13 @@ class TakeReportStep
                 $this->completeParts($report, $user, $confirmedZero);
             }
 
+            $note = $step->needsNote() ? $note : null;
+            $recipients = $step->informsBranch() ? $this->recipients($report, $user) : [];
+
             $report->forceFill($this->statusAfter($step, $user))->save();
-            $report->events()->create([
-                'step' => $step,
-                'user_id' => $user->id,
-                'note' => $step->needsNote() ? $note : null,
-            ]);
+            $report->events()->create(['step' => $step, 'user_id' => $user->id, 'note' => $note]);
+
+            Notification::send($recipients, new ReportStepTaken($report, $step, $user, $note));
 
             return true;
         });
@@ -92,6 +97,22 @@ class TakeReportStep
     private function names(array $types): string
     {
         return implode(', ', array_map(fn (ReportPartType $type): string => $type->label(), $types));
+    }
+
+    /**
+     * The submitter, or the users of the branch when the submitter has nothing to do with it anymore.
+     *
+     * @return Collection<int, User>
+     */
+    private function recipients(MonthlyReport $report, User $actor): Collection
+    {
+        $submitter = $report->submitter;
+
+        $recipients = $submitter?->is_active && $submitter->can('view', $report)
+            ? new Collection([$submitter])
+            : $report->branch->users()->where('role', UserRole::BranchUser)->where('is_active', true)->get();
+
+        return $recipients->reject(fn (User $recipient): bool => $recipient->is($actor));
     }
 
     /**

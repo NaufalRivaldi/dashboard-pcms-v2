@@ -52,7 +52,7 @@ function translationKeysIn(Finder $files, string $functions): array
 test('every text used in the code has an indonesian translation', function () {
     $frontend = Finder::create()->files()->in(__DIR__.'/../../resources/js')
         ->exclude(['actions', 'routes', 'wayfinder'])->name(['*.ts', '*.tsx']);
-    $backend = Finder::create()->files()->in(__DIR__.'/../../app')->name('*.php');
+    $backend = Finder::create()->files()->in([__DIR__.'/../../app', __DIR__.'/../../resources/views'])->name('*.php');
 
     $used = [...translationKeysIn($frontend, 't|translatable'), ...translationKeysIn($backend, '__')];
     $missing = array_diff($used, array_keys(indonesianTranslations()), indonesianGroupKeys());
