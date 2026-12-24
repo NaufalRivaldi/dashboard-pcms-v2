@@ -71,7 +71,7 @@ Measured on the local copy of the old database (MySQL 8.4).
 | ----------- | --------- | -------------------------- | ----------------------------- | ----------------- | ------------------------------------------------------ | ------------------ |
 | Admin       | 1         | all                        | everything                    | yes               | all                                                    | yes                |
 | Owner       | 2         | `branches.owner_id` = self | view                          | yes               | all branches, top 5, bottom 5, limited to own branches | no                 |
-| Approver    | 3         | all                        | view, approve, return, reopen | no                | all                                                    | no                 |
+| Approver    | 3         | all                        | view, approve, return, reopen | analysis only     | all                                                    | no                 |
 | Branch user | 4         | own `branch_id`            | upload, enter, submit         | no                | no                                                     | no                 |
 
 - Report, analysis and master data access follows the old **menu**. Two differences:
@@ -176,7 +176,7 @@ Rebuilt from the old screens. The detailed design comes in Phase 5.
 - **Dashboard**: a map of the branches the user may see.
 - **Analysis**: revenue, royalty, active students, students per subject and per education level, by month range or year range, filtered by branch, region or sub-region.
 - **Compare**: the same charts for several branches, regions or sub-regions side by side.
-- **Reports**: all branches, top 5, bottom 5, and branches that have not reported (now with the missing parts).
+- **Reports**: all branches, top 5, bottom 5, and branches that have not reported (now with the missing parts). "All branches" is the Analysis page without a filter, so there is one page for both, also for Approvers. **[Agreed, 2026-12-24]**
 - **Royalty** is 10% of registration plus course revenue. The rate is one configuration value.
 - One shared set of query classes replaces the copied `getDataSet*()` methods.
 
