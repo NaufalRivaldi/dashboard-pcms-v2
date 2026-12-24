@@ -268,6 +268,18 @@ class MonthlyReport extends Model
     }
 
     /**
+     * Submitted reports that an approver can decide on.
+     *
+     * @param  Builder<MonthlyReport>  $query
+     * @return Builder<MonthlyReport>
+     */
+    #[Scope]
+    protected function awaitingApproval(Builder $query): Builder
+    {
+        return $query->where('status', ReportStatus::Submitted)->whereRelation('branch', 'is_active', true);
+    }
+
+    /**
      * Stored without a time, so that every database compares months in the same way.
      *
      * @return Attribute<CarbonImmutable, CarbonImmutable|string>

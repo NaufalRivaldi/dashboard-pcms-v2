@@ -61,6 +61,6 @@ class ReportStepTaken extends Notification implements ShouldQueue
      */
     private function asTyped(string $note): HtmlString
     {
-        return new HtmlString('<div>'.preg_replace('/\R/', "<br>\n", e($note)).'</div>');
+        return new HtmlString('<div>'.preg_replace('/\R/u', "<br>\n", e($note)).'</div>');
     }
 }

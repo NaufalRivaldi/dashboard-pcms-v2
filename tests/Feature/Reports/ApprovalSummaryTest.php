@@ -1,11 +1,13 @@
 <?php
 
+use App\Enums\ReportStatus;
 use App\Models\Branch;
 use App\Models\MonthlyReport;
 use App\Models\User;
 use App\Notifications\ReportsAwaitingApproval;
 use Illuminate\Console\Scheduling\Event;
 use Illuminate\Console\Scheduling\Schedule;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Notification;
 
@@ -80,4 +82,36 @@ test('the summary is sent at seven in the morning in jakarta', function () {
 
     $this->travelTo('2026-12-24 07:00:00');
     expect($event->isDue(app()))->toBeFalse();
+});
+
+test('the summary shows what is waiting when it is sent, not when it was queued', function () {
+    config(['queue.default' => 'database']);
+    User::factory()->approver()->create();
+    [$takenBack, $deleted, $approved, $waiting] = MonthlyReport::factory()->submitted()->count(4)->create();
+
+    sendApprovalSummary();
+
+    $takenBack->forceFill(['status' => ReportStatus::Draft, 'submitted_at' => null])->save();
+    $deleted->delete();
+    $approved->forceFill(['status' => ReportStatus::Approved])->save();
+    $this->artisan('queue:work', ['--stop-when-empty' => true]);
+
+    $mail = Mail::mailer('array')->getSymfonyTransport()->messages()->sole()->getOriginalMessage();
+
+    expect($mail->getSubject())->toBe('Laporan menunggu persetujuan: 1')
+        ->and($mail->getHtmlBody())->toContain($waiting->branch->code)
+        ->not->toContain($takenBack->branch->code, 'lainnya');
+});
+
+test('a queued summary is not sent when nothing is waiting anymore', function () {
+    config(['queue.default' => 'database']);
+    User::factory()->approver()->create();
+    $report = MonthlyReport::factory()->submitted()->create();
+
+    sendApprovalSummary();
+    $report->delete();
+    $this->artisan('queue:work', ['--stop-when-empty' => true]);
+
+    expect(Mail::mailer('array')->getSymfonyTransport()->messages())->toBeEmpty()
+        ->and(DB::table('failed_jobs')->count())->toBe(0);
 });

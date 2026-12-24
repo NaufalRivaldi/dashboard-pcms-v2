@@ -107,3 +107,9 @@ test('emails are sent from the queue after the step is saved', function () {
     expect($notification)->toBeInstanceOf(ShouldQueue::class)
         ->and($notification->afterCommit)->toBeTrue();
 });
+
+test('a note with emoji and accents is sent', function () {
+    step(ReportStep::Return, $this->approver, "Sudah bagus ✅ 😅\nCek Å");
+
+    expect(sentMail()->getHtmlBody())->toContain('Sudah bagus ✅ 😅', 'Cek Å');
+});
