@@ -42,7 +42,12 @@ class UserController extends Controller
             ])),
             'table' => $table->state(),
             'options' => [
-                'branches' => Branch::query()->select(['id', 'name', 'is_active'])->orderBy('name')->get(),
+                'branches' => Branch::query()->orderBy('code')->get(['id', 'code', 'name', 'is_active'])
+                    ->map(fn (Branch $branch): array => [
+                        'id' => $branch->id,
+                        'name' => "{$branch->code} - {$branch->name}",
+                        'is_active' => $branch->is_active,
+                    ]),
             ],
         ]);
     }

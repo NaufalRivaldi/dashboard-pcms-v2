@@ -75,7 +75,7 @@ describe('as an admin', function () {
                 'branch' => ['id' => $branch->id, 'name' => $branch->name],
                 'owned_branches_count' => 0,
             ])
-            ->where('options.branches', [['id' => $branch->id, 'name' => $branch->name, 'is_active' => true]]));
+            ->where('options.branches', [['id' => $branch->id, 'name' => "{$branch->code} - {$branch->name}", 'is_active' => true]]));
     });
 
     test('admins can create a user', function () {

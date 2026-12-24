@@ -29,6 +29,14 @@ export function useIsDialogProcessing(): boolean {
     return useContext(FormDialogContext).isProcessing;
 }
 
+/** Escape first closes the list of a search field, and only then the dialog. */
+function hasOpenList(target: EventTarget | null): boolean {
+    return (
+        target instanceof Element &&
+        target.matches('[role="combobox"][aria-expanded="true"]')
+    );
+}
+
 type FormDialogProps = DialogState & {
     title: string;
     description: string;
@@ -63,6 +71,11 @@ export function FormDialog({
                     'max-h-[calc(100dvh-2rem)] overflow-y-auto',
                     className,
                 )}
+                onEscapeKeyDown={(event) => {
+                    if (hasOpenList(event.target)) {
+                        event.preventDefault();
+                    }
+                }}
             >
                 <DialogHeader>
                     <DialogTitle>{title}</DialogTitle>
