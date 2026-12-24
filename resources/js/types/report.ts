@@ -10,7 +10,17 @@ export type ReportPartType =
     | 'leaving_students'
     | 'on_leave_students';
 
-export type ReportPartSource = 'uploaded' | 'manual';
+export type ReportPartSource = 'uploaded' | 'manual' | 'confirmed_zero';
+
+/** The ways to fill a part from its dialog. */
+export type ReportFillSource = Exclude<ReportPartSource, 'confirmed_zero'>;
+
+export type ReportStep =
+    | 'submit'
+    | 'take_back'
+    | 'return'
+    | 'approve'
+    | 'reopen';
 
 export type PaymentType = 'registration' | 'course';
 
@@ -45,6 +55,14 @@ export type StudentsCount = RecordReference & {
     students_count: number;
 };
 
+export type ReportEvent = {
+    id: number;
+    step: ReportStep;
+    note: string | null;
+    created_at: string;
+    user: string;
+};
+
 export type MonthlyReport = {
     id: number;
     period: string;
@@ -61,6 +79,9 @@ export type MonthlyReport = {
     subjects: StudentsCount[];
     education_levels: StudentsCount[];
     warnings: string[];
+    last_event_id: number | null;
+    /** Newest first. */
+    events: ReportEvent[];
 };
 
 export type CountOptions = {

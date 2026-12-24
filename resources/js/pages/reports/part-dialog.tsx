@@ -10,14 +10,14 @@ import UploadForm from '@/pages/reports/upload-form';
 import type {
     CountOptions,
     MonthlyReport,
+    ReportFillSource,
     ReportPart,
-    ReportPartSource,
 } from '@/types';
 
 type ContentProps = {
     report: MonthlyReport;
     part: ReportPart;
-    initialSource: ReportPartSource;
+    initialSource: ReportFillSource;
     options: CountOptions;
     onSaved: () => void;
 };
@@ -44,7 +44,7 @@ function PartDialogContent({
                 disabled={isProcessing}
                 onValueChange={(value) => {
                     if (value) {
-                        setSource(value as ReportPartSource);
+                        setSource(value as ReportFillSource);
                     }
                 }}
             >

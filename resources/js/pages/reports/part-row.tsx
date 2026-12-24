@@ -2,16 +2,22 @@ import { Link } from '@inertiajs/react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { useTranslation } from '@/hooks/use-translation';
+import { translatable } from '@/lib/i18n';
 import { reportPartLabels, studentsIn } from '@/lib/reports';
 import type { CountsPart } from '@/pages/reports/counts-dialog';
 import { index as paymentsIndex } from '@/routes/reports/payments';
-import type { MonthlyReport, ReportPart, ReportPartSource } from '@/types';
+import type {
+    MonthlyReport,
+    ReportFillSource,
+    ReportPart,
+    ReportPartSource,
+} from '@/types';
 
 type Props = {
     report: MonthlyReport;
     part: ReportPart;
     canUpdate: boolean;
-    onFill: (source: ReportPartSource) => void;
+    onFill: (source: ReportFillSource) => void;
     onViewCounts: (part: CountsPart) => void;
 };
 
@@ -51,7 +57,13 @@ export default function PartRow({
                     <Button
                         variant="outline"
                         size="sm"
-                        onClick={() => onFill(part.source ?? 'uploaded')}
+                        onClick={() =>
+                            onFill(
+                                part.source === 'uploaded'
+                                    ? 'uploaded'
+                                    : 'manual',
+                            )
+                        }
                     >
                         {t('Replace')}
                     </Button>
@@ -75,6 +87,12 @@ export default function PartRow({
     );
 }
 
+const sourceLabels: Record<ReportPartSource, string> = {
+    uploaded: translatable('Uploaded'),
+    manual: translatable('Entered by hand'),
+    confirmed_zero: translatable('Confirmed as zero'),
+};
+
 function SourceBadge({ source }: { source: ReportPartSource | null }) {
     const { t } = useTranslation();
 
@@ -82,11 +100,7 @@ function SourceBadge({ source }: { source: ReportPartSource | null }) {
         return <Badge variant="outline">{t('Missing')}</Badge>;
     }
 
-    return (
-        <Badge variant="secondary">
-            {source === 'uploaded' ? t('Uploaded') : t('Entered by hand')}
-        </Badge>
-    );
+    return <Badge variant="secondary">{t(sourceLabels[source])}</Badge>;
 }
 
 function PartHistory({ part }: { part: ReportPart }) {

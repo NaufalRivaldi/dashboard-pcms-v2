@@ -6,19 +6,26 @@ import type { RouteDefinition } from '@/wayfinder';
 type Props = DialogState & {
     title: string;
     name: string;
+    warning?: string;
     route: RouteDefinition<'delete'>;
 };
 
-export default function DeleteRecordDialog({ name, ...dialog }: Props) {
+export default function DeleteRecordDialog({
+    name,
+    warning,
+    ...dialog
+}: Props) {
     const { t } = useTranslation();
+
+    const question = t(
+        'Are you sure you want to delete ":name"? This cannot be undone.',
+        { name },
+    );
 
     return (
         <ConfirmRequestDialog
             {...dialog}
-            description={t(
-                'Are you sure you want to delete ":name"? This cannot be undone.',
-                { name },
-            )}
+            description={warning ? `${warning} ${question}` : question}
             confirmLabel={t('Delete')}
         />
     );

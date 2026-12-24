@@ -1,38 +1,48 @@
 import { Head } from '@inertiajs/react';
-import { Trash2, TriangleAlert } from 'lucide-react';
+import { MessageSquareText, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import DeleteRecordDialog from '@/components/delete-record-dialog';
 import Heading from '@/components/heading';
 import ReportStatusBadge from '@/components/reports/report-status-badge';
+import ReportWarnings from '@/components/reports/report-warnings';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { useTranslation } from '@/hooks/use-translation';
 import { translatable } from '@/lib/i18n';
+import { reportEventLabels } from '@/lib/reports';
 import CountsDialog from '@/pages/reports/counts-dialog';
 import type { CountsPart } from '@/pages/reports/counts-dialog';
 import PartDialog from '@/pages/reports/part-dialog';
 import PartRow from '@/pages/reports/part-row';
+import ReportHistory from '@/pages/reports/report-history';
+import ReportSteps from '@/pages/reports/report-steps';
 import { destroy, index } from '@/routes/reports';
 import type {
     CountOptions,
     MonthlyReport,
+    ReportFillSource,
     ReportPart,
-    ReportPartSource,
+    ReportStep,
 } from '@/types';
 
 type Props = {
     report: MonthlyReport;
     options: CountOptions;
-    can: { update: boolean; delete: boolean };
+    can: {
+        update: boolean;
+        delete: boolean;
+        export: boolean;
+        steps: ReportStep[];
+    };
 };
 
 type Selection = {
     part: ReportPart;
-    source: ReportPartSource;
+    source: ReportFillSource;
 };
 
 export default function ReportShow({ report, options, can }: Props) {
-    const { t, formatMonth } = useTranslation();
+    const { t, formatMonth, formatDateTime } = useTranslation();
     const [selection, setSelection] = useState<Selection | null>(null);
     const [isFilling, setIsFilling] = useState(false);
     const [counts, setCounts] = useState<CountsPart>('subjects');
@@ -40,6 +50,9 @@ export default function ReportShow({ report, options, can }: Props) {
     const [isDeleting, setIsDeleting] = useState(false);
 
     const month = formatMonth(report.period);
+    const [latest] = report.events;
+    const reviewNote =
+        report.status === 'draft' && latest?.note ? latest : null;
 
     return (
         <>
@@ -51,8 +64,13 @@ export default function ReportShow({ report, options, can }: Props) {
                         title={`${report.branch.name} (${report.branch.code})`}
                         description={month}
                     />
-                    <div className="mb-8 flex items-center gap-3">
+                    <div className="mb-8 flex flex-wrap items-center gap-3">
                         <ReportStatusBadge status={report.status} />
+                        <ReportSteps
+                            report={report}
+                            steps={can.steps}
+                            canExport={can.export}
+                        />
                         {can.delete && (
                             <Button
                                 variant="outline"
@@ -66,19 +84,23 @@ export default function ReportShow({ report, options, can }: Props) {
                     </div>
                 </div>
 
-                {report.warnings.length > 0 && (
-                    <Alert className="mb-6">
-                        <TriangleAlert />
-                        <AlertTitle>{t('Please check')}</AlertTitle>
-                        <AlertDescription>
-                            <ul>
-                                {report.warnings.map((warning) => (
-                                    <li key={warning}>{warning}</li>
-                                ))}
-                            </ul>
+                {reviewNote && (
+                    <Alert role="note" className="mb-6">
+                        <MessageSquareText />
+                        <AlertTitle>
+                            {t(reportEventLabels[reviewNote.step])}{' '}
+                            {t('by :name on :time', {
+                                name: reviewNote.user,
+                                time: formatDateTime(reviewNote.created_at),
+                            })}
+                        </AlertTitle>
+                        <AlertDescription className="break-words whitespace-pre-line">
+                            {reviewNote.note}
                         </AlertDescription>
                     </Alert>
                 )}
+
+                <ReportWarnings warnings={report.warnings} className="mb-6" />
 
                 <ul className="divide-y rounded-lg border">
                     {report.parts.map((part) => (
@@ -98,6 +120,8 @@ export default function ReportShow({ report, options, can }: Props) {
                         />
                     ))}
                 </ul>
+
+                <ReportHistory events={report.events} />
             </div>
 
             {selection && (
@@ -123,6 +147,13 @@ export default function ReportShow({ report, options, can }: Props) {
                 onOpenChange={setIsDeleting}
                 title={t('Delete report')}
                 name={`${report.branch.code} - ${month}`}
+                warning={
+                    report.status === 'draft'
+                        ? undefined
+                        : report.status === 'approved'
+                          ? t('This report is approved.')
+                          : t('This report is waiting for approval.')
+                }
                 route={destroy(report.id)}
             />
         </>

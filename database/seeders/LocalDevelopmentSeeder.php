@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Enums\PaymentType;
 use App\Enums\ReportPartType;
+use App\Enums\ReportStep;
 use App\Models\Branch;
 use App\Models\EducationLevel;
 use App\Models\MonthlyReport;
@@ -69,9 +70,21 @@ class LocalDevelopmentSeeder extends Seeder
         }
 
         $latest = ReportMonths::latest();
-        $this->fillReport(MonthlyReport::factory()->for($kemang)->approved()->create([
+        $submitted = MonthlyReport::factory()->for($kemang)->submitted()->create(['period' => $latest->subMonths(3), 'submitted_by' => $branchUser]);
+        $this->fillReport($submitted, $branchUser, ReportPartType::cases());
+        $submitted->events()->create(['step' => ReportStep::Submit, 'user_id' => $branchUser->id]);
+
+        $approved = MonthlyReport::factory()->for($kemang)->approved()->create([
             'period' => $latest->subMonths(2), 'submitted_by' => $branchUser, 'approved_by' => $approver,
-        ]), $branchUser, ReportPartType::cases());
+        ]);
+        $this->fillReport($approved, $branchUser, ReportPartType::cases());
+        $approved->events()->createMany([
+            ['step' => ReportStep::Submit, 'user_id' => $branchUser->id],
+            ['step' => ReportStep::Return, 'user_id' => $approver->id, 'note' => 'Mohon periksa kembali jumlah siswa cuti.'],
+            ['step' => ReportStep::Submit, 'user_id' => $branchUser->id],
+            ['step' => ReportStep::Approve, 'user_id' => $approver->id],
+        ]);
+
         $this->fillReport(MonthlyReport::factory()->for($kemang)->create(['period' => $latest->subMonth()]), $branchUser, ReportPartType::cases());
         $this->fillReport(MonthlyReport::factory()->for($kemang)->create(['period' => $latest]), $branchUser, [ReportPartType::Payments, ReportPartType::Subjects]);
     }
