@@ -68,6 +68,8 @@ type Props<T> = {
     searchPlaceholder: string;
     emptyMessage: string;
     actions?: ReactNode;
+    /** Other choices in the address, which stay when the table changes. */
+    pageQuery?: Record<string, string>;
 };
 
 /** Labels are English keys marked with translatable(); the table translates them. */
@@ -79,9 +81,10 @@ export default function DataTable<T extends { id: number }>({
     searchPlaceholder,
     emptyMessage,
     actions,
+    pageQuery,
 }: Props<T>) {
     const { t } = useTranslation();
-    const { update, isLoading } = useTableQuery(state);
+    const { update, isLoading } = useTableQuery(state, pageQuery);
 
     return (
         <div className="flex flex-col gap-4">

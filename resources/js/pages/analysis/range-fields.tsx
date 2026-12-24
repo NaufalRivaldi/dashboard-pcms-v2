@@ -106,7 +106,7 @@ export function PeriodField({
 
 /** The whole year for a year, and all its months for a month. */
 export function convertRange(
-    { to }: AnalysisRange,
+    { to }: Pick<AnalysisRange, 'to'>,
     unit: PeriodUnit,
     latest: string,
 ): AnalysisRange {

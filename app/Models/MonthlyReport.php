@@ -287,8 +287,8 @@ class MonthlyReport extends Model
     protected function countedFor(Builder $query, User $user): Builder
     {
         return $query
-            ->where('status', ReportStatus::Approved)
-            ->whereIn('branch_id', Branch::query()->where('is_active', true)->visibleTo($user)->select('id'));
+            ->where($query->qualifyColumn('status'), ReportStatus::Approved)
+            ->whereIn($query->qualifyColumn('branch_id'), Branch::query()->where('is_active', true)->visibleTo($user)->select('id'));
     }
 
     /**

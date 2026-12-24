@@ -72,17 +72,26 @@ abstract class AnalysisFilterRequest extends FormRequest
      */
     protected function rangeRules(): array
     {
-        $format = $this->unit()->format();
-        $period = [
-            "date_format:{$format}",
-            'after_or_equal:'.ReportMonths::first()->format($format),
-            'before_or_equal:'.ReportMonths::latest()->format($format),
-        ];
+        $period = $this->periodRules();
 
         return [
             'unit' => ['bail', 'nullable', 'required_with:from,to', Rule::enum(PeriodUnit::class)],
             'from' => ['bail', 'nullable', 'required_with:unit,to', ...$period],
             'to' => ['bail', 'nullable', 'required_with:unit,from', ...$period],
+        ];
+    }
+
+    /**
+     * @return list<string>
+     */
+    protected function periodRules(): array
+    {
+        $format = $this->unit()->format();
+
+        return [
+            "date_format:{$format}",
+            'after_or_equal:'.ReportMonths::first()->format($format),
+            'before_or_equal:'.ReportMonths::latest()->format($format),
         ];
     }
 
@@ -111,14 +120,14 @@ abstract class AnalysisFilterRequest extends FormRequest
         // The page is shown with the errors. See filterErrors().
     }
 
-    private function unit(): PeriodUnit
+    protected function unit(): PeriodUnit
     {
         $unit = $this->query('unit');
 
         return (is_string($unit) ? PeriodUnit::tryFrom($unit) : null) ?? PeriodUnit::Month;
     }
 
-    private function month(string $field): CarbonImmutable
+    protected function month(string $field): CarbonImmutable
     {
         $period = $this->string($field)->toString();
 

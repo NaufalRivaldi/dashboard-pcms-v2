@@ -11,7 +11,10 @@ type UseTableQueryReturn = {
     isLoading: boolean;
 };
 
-export function useTableQuery(state: TableState): UseTableQueryReturn {
+export function useTableQuery(
+    state: TableState,
+    pageQuery?: Record<string, string>,
+): UseTableQueryReturn {
     const { url } = usePage();
     const [isLoading, setIsLoading] = useState(false);
     const latestVisit = useRef(0);
@@ -44,6 +47,7 @@ export function useTableQuery(state: TableState): UseTableQueryReturn {
             router.get(
                 pathname,
                 {
+                    ...pageQuery,
                     ...(search && { search }),
                     ...(isSorted.current && { sort }),
                     ...(Object.keys(activeFilters).length > 0 && {
@@ -65,7 +69,7 @@ export function useTableQuery(state: TableState): UseTableQueryReturn {
                 },
             );
         },
-        [url],
+        [url, pageQuery],
     );
 
     return { update, isLoading };

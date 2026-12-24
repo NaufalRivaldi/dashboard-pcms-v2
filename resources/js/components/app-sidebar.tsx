@@ -2,6 +2,7 @@ import { Link, usePage } from '@inertiajs/react';
 import {
     Building2,
     ChartLine,
+    FileClock,
     FileText,
     GitCompareArrows,
     GraduationCap,
@@ -9,6 +10,7 @@ import {
     Map,
     MapPin,
     Music,
+    Trophy,
     Users,
 } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
@@ -29,6 +31,8 @@ import { index as analysisIndex } from '@/routes/analysis';
 import { index as branchesIndex } from '@/routes/branches';
 import { index as compareIndex } from '@/routes/compare';
 import { index as educationLevelsIndex } from '@/routes/education-levels';
+import { index as missingReportsIndex } from '@/routes/missing-reports';
+import { index as rankingsIndex } from '@/routes/rankings';
 import { index as regionsIndex } from '@/routes/regions';
 import { index as reportsIndex } from '@/routes/reports';
 import { index as subRegionsIndex } from '@/routes/sub-regions';
@@ -61,6 +65,18 @@ export function AppSidebar() {
             href: compareIndex(),
             icon: GitCompareArrows,
             visible: can.compareBranches,
+        },
+        {
+            title: translatable('Rankings'),
+            href: rankingsIndex(),
+            icon: Trophy,
+            visible: can.viewAnalysis,
+        },
+        {
+            title: translatable('Missing reports'),
+            href: missingReportsIndex(),
+            icon: FileClock,
+            visible: can.viewMissingReports,
         },
     ];
 

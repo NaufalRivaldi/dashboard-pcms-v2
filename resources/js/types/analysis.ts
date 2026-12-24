@@ -1,4 +1,5 @@
 import type { RecordReference } from '@/types/master';
+import type { ReportPartType } from '@/types/report';
 
 export type PeriodUnit = 'month' | 'year';
 
@@ -55,4 +56,48 @@ export type FilterErrors = Partial<Record<string, string>>;
 
 export type ComparedFigures = RecordReference & {
     figures: AnalysisFigures;
+};
+
+export type RankingOrder = 'top' | 'bottom';
+
+type RankedBranch = {
+    code: string;
+    name: string;
+    /** How many months of the period have an approved report. */
+    months: number;
+};
+
+export type RevenueEntry = RankedBranch & {
+    registration: string;
+    course: string;
+    total: string;
+    royalty: string;
+};
+
+export type StudentEntry = RankedBranch & {
+    active: number;
+    new: number;
+    leaving: number;
+    on_leave: number;
+};
+
+/** The counts of the breakdowns are listed by branch code. */
+export type Ranking = {
+    participants: number;
+    revenue: RevenueEntry[];
+    students: StudentEntry[];
+    subjects: BreakdownRow[];
+    education_levels: BreakdownRow[];
+};
+
+export type MissingReportState = 'not_started' | 'draft';
+
+export type MissingReport = {
+    id: number;
+    code: string;
+    name: string;
+    owner: string | null;
+    state: MissingReportState;
+    report_id: number | null;
+    missing_parts: ReportPartType[];
 };
