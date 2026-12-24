@@ -385,5 +385,10 @@
     "Reports waiting for approval": "Laporan menunggu persetujuan",
     "submitted on :date": "diajukan :date",
     "And :count more.": "Dan :count lainnya.",
-    "Open the list": "Buka daftar"
+    "Open the list": "Buka daftar",
+    "Students per subject": "Siswa per materi",
+    "Students per education level": "Siswa per tingkat pendidikan",
+    "Not approved yet. The numbers can still change.": "Belum disetujui. Angka masih dapat berubah.",
+    "Royalty": "Royalti",
+    "No students": "Tidak ada siswa"
 }
