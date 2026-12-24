@@ -23,6 +23,8 @@ class ImportOldDataCommand extends Command
     {
         $isCheck = (bool) $this->option('check');
         $replaces = (bool) $this->option('replace');
+        $disk = Storage::disk('local');
+        $disk->delete(self::REPORT);
 
         try {
             if ($replaces && ! $isCheck) {
@@ -40,10 +42,15 @@ class ImportOldDataCommand extends Command
             return self::FAILURE;
         }
 
-        Storage::disk('local')->put(self::REPORT, $report->toMarkdown());
-
+        $this->table(['Year', 'Figure', 'Old', 'New'], $report->totals());
         $this->components->info('Every report is the same as in the old app.');
-        $this->line('Read what was copied, left out and changed: '.Storage::disk('local')->path(self::REPORT));
+
+        if ($disk->put(self::REPORT, $report->toMarkdown())) {
+            $this->line('Read what was copied, left out and changed: '.$disk->path(self::REPORT));
+        } else {
+            $this->components->warn('The report could not be saved, so read it here:');
+            $this->line($report->toMarkdown());
+        }
 
         if ($isCheck) {
             $this->components->warn('This was a check. Nothing was kept.');

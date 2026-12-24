@@ -13,7 +13,8 @@ final readonly class ImportOldData
     public function __construct(
         private NewDatabase $new,
         private PeopleAndBranches $peopleAndBranches,
-        private OldReports $reports,
+        private MonthlyTotals $monthlyTotals,
+        private UnfinishedMonths $unfinishedMonths,
         private OldDataComparison $comparison,
     ) {}
 
@@ -24,12 +25,13 @@ final readonly class ImportOldData
     public function handle(bool $isCheck = false, bool $replaces = false): ImportReport
     {
         $old = OldDatabase::open();
-        $report = new ImportReport;
+        $report = new ImportReport($isCheck);
 
         DB::beginTransaction();
 
         try {
             if ($replaces) {
+                $this->new->lockReports();
                 $this->new->ensureNobodyWorkedOnReports();
                 $this->new->empty();
             }
@@ -37,7 +39,9 @@ final readonly class ImportOldData
             $this->new->ensureEmpty();
 
             $subjectIds = $this->peopleAndBranches->import($old, $report);
-            $this->reports->import($old, $report, $subjectIds);
+            $rows = ReportRows::for($old, $subjectIds);
+            $this->monthlyTotals->import($old, $report, $rows);
+            $this->unfinishedMonths->import($old, $report, $rows);
             $this->comparison->compare($old, $report);
 
             $isCheck ? DB::rollBack() : DB::commit();

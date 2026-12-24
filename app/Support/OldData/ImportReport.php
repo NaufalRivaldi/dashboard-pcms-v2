@@ -18,6 +18,8 @@ final class ImportReport
 
     private int $comparedReports = 0;
 
+    public function __construct(private readonly bool $isCheck = false) {}
+
     public function list(string $heading, string $record): void
     {
         $this->lists[$heading][] = $record;
@@ -37,16 +39,30 @@ final class ImportReport
         $this->totals = $totals;
     }
 
+    /**
+     * @return list<array{year: string, figure: string, old: string, new: string}>
+     */
+    public function totals(): array
+    {
+        return $this->totals;
+    }
+
     public function toMarkdown(): string
     {
-        $lines = ['# Import of the old data', ''];
+        $time = now(config()->string('reports.timezone'))->format('Y-m-d H:i');
+        $lines = ['# Import of the old data', '', $this->isCheck ? "This was a check at {$time}. Nothing was kept." : "Imported at {$time}.", ''];
 
         if (config('reports.old_data_password') === 'password') {
             array_push($lines, '**Warning:** everyone starts with the password "password", which is among the first guesses of an attacker. '
                 .'Set OLD_DATA_PASSWORD before importing into a site that is open to the internet.', '');
         }
 
-        array_push($lines, "Every report is the same as in the old app. Compared: {$this->comparedReports}", '');
+        array_push(
+            $lines,
+            "Every report is the same as in the old app. Compared: {$this->comparedReports}, with their figures, students per subject "
+                .'and education level, people and times. Drafts are not part of this comparison.',
+            '',
+        );
 
         foreach ($this->counts as $heading => $count) {
             $lines[] = "- {$heading}: {$count}";

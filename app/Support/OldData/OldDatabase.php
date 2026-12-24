@@ -6,6 +6,7 @@ use App\Enums\ReportPartType;
 use App\Support\Analysis\Money;
 use App\Support\Reports\ReportMonths;
 use Illuminate\Database\Connection;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use PDOException;
@@ -82,7 +83,7 @@ final readonly class OldDatabase
      */
     public function regions(): Collection
     {
-        return $this->connection->table('wilayah')->orderBy('id')->get(['id', 'kode as code', 'nama as name', 'status as is_active']);
+        return $this->connection->table('wilayah')->orderBy('id')->get(['id', 'kode as code', 'nama as name', 'status as is_active', 'deleted_at']);
     }
 
     /**
@@ -90,7 +91,7 @@ final readonly class OldDatabase
      */
     public function subRegions(): Collection
     {
-        return $this->connection->table('sub_wilayah')->orderBy('id')->get(['id', 'kode as code', 'nama as name', 'status as is_active']);
+        return $this->connection->table('sub_wilayah')->orderBy('id')->get(['id', 'kode as code', 'nama as name', 'status as is_active', 'deleted_at']);
     }
 
     /**
@@ -101,6 +102,7 @@ final readonly class OldDatabase
         return $this->connection->table('cabang')->orderBy('id')->get([
             'id', 'kode as code', 'nama as name', 'latitude', 'longitude', 'status as is_active',
             'wilayah_id as region_id', 'sub_wilayah_id as sub_region_id', 'user_id as owner_id',
+            'deleted_at',
         ]);
     }
 
@@ -120,7 +122,7 @@ final readonly class OldDatabase
      */
     public function subjects(): Collection
     {
-        return $this->connection->table('materi')->orderBy('id')->get(['id', 'nama as name', 'status as is_active']);
+        return $this->connection->table('materi')->orderBy('id')->get(['id', 'nama as name', 'status as is_active', 'deleted_at']);
     }
 
     /**
@@ -156,6 +158,32 @@ final readonly class OldDatabase
                 'created_at' => $this->text($row->created_at),
                 'updated_at' => $this->text($row->updated_at),
             ]]);
+    }
+
+    /**
+     * The sums of the monthly totals, added up by the old database itself.
+     *
+     * @return array<array-key, array<string, string>>
+     */
+    public function totalsPerYear(): array
+    {
+        return $this->connection->table('summary')
+            ->where(fn (Builder $query) => $query->where('id', '>', self::LAST_DEMO_REPORT)->orWhere('tahun', '<>', self::DEMO_YEAR))
+            ->groupByRaw('trim(tahun)')
+            ->selectRaw('trim(tahun) as year, count(*) as reports, sum(status) as approved, sum(uang_pendaftaran) as registration, sum(uang_kursus) as course')
+            ->selectRaw('sum(siswa_aktif) as active, sum(siswa_baru) as new_students, sum(siswa_keluar) as leaving, sum(siswa_cuti) as on_leave')
+            ->get()
+            ->mapWithKeys(fn (stdClass $row): array => [(string) $row->year => [
+                'reports' => (string) $row->reports,
+                'approved' => (string) $row->approved,
+                'registration_revenue' => (string) Money::fromSum($row->registration),
+                'course_revenue' => (string) Money::fromSum($row->course),
+                'active_students_count' => (string) $row->active,
+                'new_students_count' => (string) $row->new_students,
+                'leaving_students_count' => (string) $row->leaving,
+                'on_leave_students_count' => (string) $row->on_leave,
+            ]])
+            ->all();
     }
 
     /**

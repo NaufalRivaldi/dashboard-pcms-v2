@@ -147,6 +147,23 @@ test('files of an impossible month are left out and listed', function (string $y
     expect($report)->toContain("AAA {$year}-{$month}");
 })->with([['1970', '01'], ['2015', '12'], ['2027', '01'], ['2024', '13']]);
 
+test('files that are not copied may exist twice', function () {
+    foreach (['1970' => '01', '2024' => '03'] as $year => $month) {
+        $this->sample->addFile('siswa_baru', (int) $year, (string) $year, $month, ['jumlah' => 1]);
+        $this->sample->addFile('siswa_baru', (int) $year + 1, (string) $year, $month, ['jumlah' => 2]);
+    }
+
+    app(ImportOldData::class)->handle();
+
+    expect(MonthlyReport::query()->sole()->new_students_count)->toBe(2);
+});
+
+test('payment files of one month may not exist twice', function () {
+    $this->sample->addFile('pembayaran', 902, '2024', '03');
+
+    expect(fn () => app(ImportOldData::class)->handle())->toThrow(OldDataException::class, 'AAA 2024-03');
+});
+
 test('leftover files of a finished month are ignored', function () {
     $this->sample->addFile('siswa_baru', 1, '2024', '03', ['jumlah' => 77]);
 

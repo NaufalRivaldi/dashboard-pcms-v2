@@ -78,6 +78,16 @@ final class NewDatabase
         }
     }
 
+    /**
+     * Nobody can work on reports between the check and the removal.
+     */
+    public function lockReports(): void
+    {
+        if (DB::getDriverName() === 'pgsql') {
+            DB::statement('lock table monthly_reports, report_parts, report_events in share row exclusive mode');
+        }
+    }
+
     public function ensureNobodyWorkedOnReports(): void
     {
         $hasWork = DB::table('report_events')->exists()

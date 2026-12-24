@@ -6,6 +6,7 @@ use App\Models\Branch;
 use App\Models\EducationLevel;
 use App\Models\Region;
 use App\Models\Subject;
+use App\Models\SubRegion;
 use App\Models\User;
 use App\Support\OldData\ImportOldData;
 use App\Support\OldData\OldDataException;
@@ -105,6 +106,36 @@ test('subjects with the same name become one', function () {
     expect(Subject::query()->count())->toBe(4)->and($report)->toContain('DRUM (9) joined 1');
 });
 
+test('subjects that become one are active when one of them is', function () {
+    $this->sample->old->table('materi')->where('id', 1)->update(['status' => 0]);
+    $this->sample->add('materi', ['id' => 9, 'nama' => 'DRUM']);
+
+    app(ImportOldData::class)->handle();
+
+    expect(Subject::query()->findOrFail(1)->is_active)->toBeTrue();
+});
+
+test('records deleted in the old app are copied as inactive and listed', function () {
+    foreach (['wilayah' => 1, 'sub_wilayah' => 7, 'cabang' => 11, 'materi' => 1] as $table => $id) {
+        $this->sample->old->table($table)->where('id', $id)->update(['deleted_at' => '2026-01-01 00:00:00']);
+    }
+
+    $report = app(ImportOldData::class)->handle()->toMarkdown();
+
+    expect(Region::query()->findOrFail(1)->is_active)->toBeFalse()
+        ->and(SubRegion::query()->findOrFail(7)->is_active)->toBeFalse()
+        ->and(Branch::query()->findOrFail(11)->is_active)->toBeFalse()
+        ->and(Subject::query()->findOrFail(1)->is_active)->toBeFalse()
+        ->and($report)->toContain('Deleted in the old app, copied as inactive: 4', 'region 1', 'sub-region 7', 'branch 11', 'subject 1');
+});
+
+test('a starting password that is too short stops the import', function (string $password) {
+    config(['reports.old_data_password' => $password]);
+
+    expect(fn () => app(ImportOldData::class)->handle())->toThrow(OldDataException::class, 'OLD_DATA_PASSWORD');
+    $this->assertDatabaseCount('users', 0);
+})->with(['', '        ', 'short']);
+
 test('new records get numbers after the copied ones', function () {
     app(ImportOldData::class)->handle();
 
@@ -128,4 +159,8 @@ test('something unknown stops the import', function (Closure $change, string $me
     'region of a branch' => [fn (OldDataSample $sample) => $sample->old->table('cabang')->where('id', 12)->update(['wilayah_id' => 99]), 'BBB'],
     'email used twice' => [fn (OldDataSample $sample) => $sample->addUser(5, 'aneh', ['email' => 'PERSON4@example.com']), 'user 5'],
     'code that is too long' => [fn (OldDataSample $sample) => $sample->old->table('cabang')->where('id', 12)->update(['kode' => str_repeat('B', 21)]), 'branch 12'],
+    'branch code used twice' => [fn (OldDataSample $sample) => $sample->old->table('cabang')->where('id', 12)->update(['kode' => 'AAA ']), 'branch 12'],
+    'region code used twice' => [fn (OldDataSample $sample) => $sample->add('wilayah', ['id' => 2, 'kode' => '01 ', 'nama' => 'Other']), 'region 2'],
+    'education level used twice' => [fn (OldDataSample $sample) => $sample->add('pendidikan', ['id' => 3, 'nama' => 'sd']), 'education level 3'],
+    'education level that is too long' => [fn (OldDataSample $sample) => $sample->add('pendidikan', ['id' => 3, 'nama' => str_repeat('S', 101)]), 'education level 3'],
 ]);

@@ -21,6 +21,8 @@ final readonly class PeopleAndBranches
 
     private const int MAX_NAME_LENGTH = 100;
 
+    private const int MIN_PASSWORD_LENGTH = 8;
+
     public function __construct(private NewDatabase $new) {}
 
     /**
@@ -33,8 +35,8 @@ final readonly class PeopleAndBranches
         $branches = $old->branches();
         $users = $old->users();
 
-        $this->new->insert('regions', $this->codedRows($regions, 'region'));
-        $this->new->insert('sub_regions', $this->codedRows($subRegions, 'sub-region'));
+        $this->new->insert('regions', $this->codedRows($regions, 'region', $report));
+        $this->new->insert('sub_regions', $this->codedRows($subRegions, 'sub-region', $report));
         $this->new->insert('users', $this->userRows($users, $report));
         $this->new->insert('branches', $this->branchRows($branches, $regions, $subRegions, $users, $report));
         $this->assignBranches($users, $branches, $report);
@@ -53,13 +55,15 @@ final readonly class PeopleAndBranches
      * @param  Collection<int, stdClass>  $records
      * @return list<array<string, mixed>>
      */
-    private function codedRows(Collection $records, string $kind): array
+    private function codedRows(Collection $records, string $kind, ImportReport $report): array
     {
+        $this->ensureUnique($records->mapWithKeys(fn (stdClass $record): array => [$record->id => trim($record->code)]), $kind);
+
         return array_values($records->map(fn (stdClass $record): array => [
             'id' => $record->id,
             'code' => $this->fitting($record->code, self::MAX_CODE_LENGTH, "code of {$kind} {$record->id}"),
             'name' => trim($record->name),
-            'is_active' => (bool) $record->is_active,
+            'is_active' => $this->isActive($record, $kind, $report),
             ...$this->now(),
         ])->all());
     }
@@ -70,7 +74,7 @@ final readonly class PeopleAndBranches
      */
     private function userRows(Collection $users, ImportReport $report): array
     {
-        $password = Hash::make(config()->string('reports.old_data_password'));
+        $password = Hash::make($this->startingPassword());
         $usernames = $this->usernames($users, $report);
         $emails = [];
         $rows = [];
@@ -100,6 +104,15 @@ final readonly class PeopleAndBranches
         }
 
         return $rows;
+    }
+
+    private function startingPassword(): string
+    {
+        $password = trim(config()->string('reports.old_data_password'));
+
+        return mb_strlen($password) >= self::MIN_PASSWORD_LENGTH
+            ? $password
+            : throw new OldDataException('OLD_DATA_PASSWORD needs at least '.self::MIN_PASSWORD_LENGTH.' characters.');
     }
 
     /**
@@ -155,6 +168,7 @@ final readonly class PeopleAndBranches
      */
     private function branchRows(Collection $branches, Collection $regions, Collection $subRegions, Collection $users, ImportReport $report): array
     {
+        $this->ensureUnique($branches->mapWithKeys(fn (stdClass $branch): array => [$branch->id => trim($branch->code)]), 'branch');
         $rows = [];
 
         foreach ($branches as $branch) {
@@ -177,7 +191,7 @@ final readonly class PeopleAndBranches
                 'owner_id' => $branch->owner_id,
                 'latitude' => $latitude,
                 'longitude' => $longitude,
-                'is_active' => (bool) $branch->is_active,
+                'is_active' => $this->isActive($branch, 'branch', $report),
                 ...$this->now(),
             ];
         }
@@ -236,17 +250,20 @@ final readonly class PeopleAndBranches
         foreach ($subjects as $subject) {
             $name = $this->fitting(NameNormalizer::normalize($subject->name), self::MAX_NAME_LENGTH, "name of subject {$subject->id}");
 
+            $isActive = $this->isActive($subject, 'subject', $report);
+
             if (isset($idsByName[$name])) {
+                $rows[$name]['is_active'] = $rows[$name]['is_active'] || $isActive;
                 $report->list('Subjects that existed twice', "{$name} ({$subject->id}) joined {$idsByName[$name]}");
             } else {
                 $idsByName[$name] = $subject->id;
-                $rows[] = ['id' => $subject->id, 'name' => $name, 'is_active' => (bool) $subject->is_active, ...$this->now()];
+                $rows[$name] = ['id' => $subject->id, 'name' => $name, 'is_active' => $isActive, ...$this->now()];
             }
 
             $ids[$subject->id] = $idsByName[$name];
         }
 
-        $this->new->insert('subjects', $rows);
+        $this->new->insert('subjects', array_values($rows));
         $this->new->insert('subject_aliases', $this->spellingRows($idsByName));
 
         return $ids;
@@ -275,13 +292,39 @@ final readonly class PeopleAndBranches
      */
     private function educationLevelRows(Collection $levels): array
     {
+        $this->ensureUnique($levels->mapWithKeys(fn (stdClass $level): array => [$level->id => NameNormalizer::normalize($level->name)]), 'education level');
+
         return array_values($levels->map(fn (stdClass $level): array => [
             'id' => $level->id,
-            'name' => NameNormalizer::normalize($level->name),
+            'name' => $this->fitting(NameNormalizer::normalize($level->name), self::MAX_NAME_LENGTH, "name of education level {$level->id}"),
             'color' => preg_match('/^#[0-9a-f]{6}$/iD', $level->color ?? '') === 1 ? $level->color : null,
             'sort_order' => $level->id,
             ...$this->now(),
         ])->all());
+    }
+
+    /**
+     * Deleting a record in the old app only hid it, because reports still refer to it.
+     */
+    private function isActive(stdClass $record, string $kind, ImportReport $report): bool
+    {
+        if ($record->deleted_at !== null) {
+            $report->list('Deleted in the old app, copied as inactive', "{$kind} {$record->id}");
+
+            return false;
+        }
+
+        return (bool) $record->is_active;
+    }
+
+    /**
+     * @param  Collection<int, string>  $names
+     */
+    private function ensureUnique(Collection $names, string $kind): void
+    {
+        foreach ($names->duplicates() as $id => $name) {
+            throw new OldDataException("The code or name of {$kind} {$id} is used twice: {$name}.");
+        }
     }
 
     /**

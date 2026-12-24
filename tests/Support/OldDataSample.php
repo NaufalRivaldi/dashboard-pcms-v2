@@ -87,6 +87,7 @@ final readonly class OldDataSample
                 $table->string('kode');
                 $table->string('nama');
                 $table->boolean('status')->default(true);
+                $table->softDeletes();
             });
         }
 
@@ -100,6 +101,7 @@ final readonly class OldDataSample
             $table->integer('wilayah_id')->nullable();
             $table->integer('sub_wilayah_id')->nullable();
             $table->integer('user_id')->nullable();
+            $table->softDeletes();
         });
         $schema->create('users', function (Blueprint $table): void {
             $table->id();
@@ -117,6 +119,7 @@ final readonly class OldDataSample
             $table->id();
             $table->string('nama');
             $table->boolean('status')->default(true);
+            $table->softDeletes();
         });
         $schema->create('pendidikan', function (Blueprint $table): void {
             $table->id();
