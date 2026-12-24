@@ -57,10 +57,10 @@ class ReportStepTaken extends Notification implements ShouldQueue
     }
 
     /**
-     * Markdown skips an HTML block without blank lines, so nothing in the note becomes formatting or a link.
+     * Markdown skips an HTML block without blank lines, and every line here holds a <br>, so nothing in the note becomes formatting or a link.
      */
     private function asTyped(string $note): HtmlString
     {
-        return new HtmlString('<div>'.preg_replace('/\R/', '<br>', e($note)).'</div>');
+        return new HtmlString('<div>'.preg_replace('/\R/', "<br>\n", e($note)).'</div>');
     }
 }

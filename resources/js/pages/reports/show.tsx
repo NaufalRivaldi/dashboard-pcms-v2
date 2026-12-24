@@ -87,7 +87,7 @@ export default function ReportShow({ report, options, can }: Props) {
                 {reviewNote && (
                     <Alert role="note" className="mb-6">
                         <MessageSquareText />
-                        <AlertTitle>
+                        <AlertTitle className="line-clamp-none">
                             {t(reportEventLabels[reviewNote.step])}{' '}
                             {t('by :name on :time', {
                                 name: reviewNote.user,

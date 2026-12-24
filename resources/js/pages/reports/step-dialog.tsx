@@ -150,6 +150,7 @@ export default function StepDialog({ report, step, ...dialog }: Props) {
             description={t(descriptions[step])}
         >
             <StepForm
+                key={`${step}-${report.last_event_id}`}
                 report={report}
                 step={step}
                 onDone={() => dialog.onOpenChange(false)}

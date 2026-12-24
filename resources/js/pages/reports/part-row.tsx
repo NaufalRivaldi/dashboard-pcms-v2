@@ -31,7 +31,7 @@ export default function PartRow({
     const { t } = useTranslation();
 
     return (
-        <li className="flex flex-col gap-3 p-4 lg:flex-row lg:items-center">
+        <li className="flex flex-col gap-3 p-4 xl:flex-row xl:items-center">
             <div className="min-w-0 flex-1 space-y-1">
                 <div className="flex flex-wrap items-center gap-2">
                     <h3 className="font-medium">
@@ -47,7 +47,7 @@ export default function PartRow({
 
             <PartTotal report={report} part={part} />
 
-            <div className="flex flex-wrap gap-2 lg:w-72 lg:justify-end">
+            <div className="flex flex-wrap gap-2 xl:w-72 xl:justify-end">
                 <ViewButton
                     report={report}
                     part={part}
@@ -143,7 +143,7 @@ function PartTotal({
             report;
 
         return registration === null || course === null ? null : (
-            <div className="lg:text-right">
+            <div className="xl:text-right">
                 <p className="font-medium">
                     {formatMoney(Number(registration) + Number(course))}
                 </p>

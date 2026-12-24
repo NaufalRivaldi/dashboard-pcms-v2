@@ -98,7 +98,7 @@ test('a note is shown exactly as typed', function () {
 
     expect($html)->toContain('&lt;b&gt;LA06&lt;/b&gt;', '# Judul [klik](https://jahat.test)', '**tebal**')
         ->not->toContain('<b>LA06', 'href="https://jahat.test"')
-        ->and(sentMail()->getTextBody())->toContain('**tebal**')->not->toContain('<br', '<div');
+        ->and(sentMail()->getTextBody())->toContain("\n**tebal**")->not->toContain('<br', '<div');
 });
 
 test('emails are sent from the queue after the step is saved', function () {
