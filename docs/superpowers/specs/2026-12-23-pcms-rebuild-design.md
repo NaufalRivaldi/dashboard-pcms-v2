@@ -197,10 +197,12 @@ Each package is installed in the phase that needs it. Approving this document ap
 
 ## 9. Moving the old data (Phase 6)
 
+Detailed in `2026-12-24-phase-6-old-data-design.md`, which wins where the two differ.
+
 A command reads the old database through a separate, read-only connection and fills the new tables. It can be run again from scratch and never writes to the old database.
 
 - Old ids of users, branches, master data and summaries are kept.
-- Users keep their password hash and must change it at first login.
+- Users get a shared starting password and must change it at first login. **[Agreed, 2026-12-24; replaces keeping the old password]**
 - `created_at` and `updated_at` are kept. `submitted_at` comes from `created_at`, `approved_at` from `updated_at`.
 - Subject and education counts of approved reports come from `summary_sa_materi` and `summary_sa_pendidikan`. 2 reports have no subject counts and 11 have no education counts; they keep their totals and are listed.
 - For approved reports, all six parts get source `migrated`. For drafts, only the parts that exist in the old data do; the others stay missing.
