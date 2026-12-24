@@ -121,7 +121,7 @@ export default function Dashboard({
                 />
 
                 {branches.length > 0 && (
-                    <div className="grid gap-6">
+                    <div className="grid grid-cols-1 gap-6">
                         <ToDoLists toDo={toDo} period={period} />
                         <KeyFigures
                             month={month}

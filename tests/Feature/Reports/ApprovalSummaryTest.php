@@ -58,7 +58,7 @@ test('the summary lists the reports that wait longest', function () {
 
     expect($mail->getSubject())->toBe('Reports waiting for approval: 23')
         ->and($codes[0])->toBe(array_map(fn (int $day): string => sprintf('B%02d', $day), range(23, 4)))
-        ->and($mail->getHtmlBody())->toContain('November 2026', 'And 3 more.', e(route('reports.index', ['filter' => ['status' => 'submitted']])));
+        ->and($mail->getHtmlBody())->toContain('November 2026', 'And 3 more.', e(route('reports.index', ['filter' => ['approval' => 'waiting'], 'sort' => 'submitted_at'])));
 });
 
 test('a short summary mentions no further reports, in indonesian', function () {

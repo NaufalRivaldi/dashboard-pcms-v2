@@ -22,15 +22,15 @@ function Numbers({ title, trend, value }: NumbersProps) {
             <div className="mt-3">
                 <FigureTable
                     caption={title}
-                    headers={[t('Period'), t('Approved reports'), title]}
+                    headers={[t('Period'), title, t('Approved reports')]}
                     rows={trend.map((month) => ({
                         label: formatPeriod(month.period),
                         values: [
+                            value(month),
                             t(':count of :total', {
                                 count: formatNumber(month.reports),
                                 total: formatNumber(month.expected_reports),
                             }),
-                            value(month),
                         ],
                     }))}
                 />
@@ -56,7 +56,7 @@ export default function Trends({ trend }: { trend: PeriodFigures[] }) {
     return (
         <section
             aria-label={t('Last twelve months')}
-            className="grid items-start gap-6 xl:grid-cols-2"
+            className="grid grid-cols-1 items-start gap-6 xl:grid-cols-2"
         >
             <ChartCard
                 title={t('Revenue')}

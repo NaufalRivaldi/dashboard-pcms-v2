@@ -54,7 +54,7 @@ function ListCard({
                     <CardDescription>{description}</CardDescription>
                 )}
             </CardHeader>
-            <CardContent className="grid gap-3 text-sm">
+            <CardContent className="grid grid-cols-1 gap-3 text-sm">
                 {items.length > 0 ? (
                     <ul className="divide-y">{items}</ul>
                 ) : (
@@ -98,7 +98,10 @@ function AwaitingApprovalList({ total, reports: waiting }: AwaitingApproval) {
                 total > waiting.length && (
                     <Link
                         href={reports({
-                            query: { filter: { status: 'submitted' } },
+                            query: {
+                                filter: { approval: 'waiting' },
+                                sort: 'submitted_at',
+                            },
                         })}
                         className={LINK}
                     >
@@ -174,7 +177,7 @@ function OwnReportItem({ report }: { report: OwnReport }) {
                 </Badge>
             )}
             {sent_back?.note && (
-                <p className="basis-full break-words whitespace-pre-line text-muted-foreground">
+                <p className="basis-full wrap-anywhere whitespace-pre-line text-muted-foreground">
                     {sent_back.note}
                 </p>
             )}
@@ -195,7 +198,7 @@ export default function ToDoLists({
     return (
         <section
             aria-label={t('To do')}
-            className="grid items-start gap-6 xl:grid-cols-2"
+            className="grid grid-cols-1 items-start gap-6 xl:grid-cols-2"
         >
             {awaiting_approval && (
                 <AwaitingApprovalList {...awaiting_approval} />

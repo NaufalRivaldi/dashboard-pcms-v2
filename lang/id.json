@@ -472,5 +472,6 @@
     "Show the numbers": "Tampilkan angka",
     "Months in which not every branch has an approved report look lower.": "Bulan dengan laporan cabang yang belum semuanya disetujui terlihat lebih rendah.",
     "Last twelve months": "Dua belas bulan terakhir",
-    "Approved numbers of :month": "Angka yang disetujui untuk :month"
+    "Approved numbers of :month": "Angka yang disetujui untuk :month",
+    "Approval": "Persetujuan"
 }

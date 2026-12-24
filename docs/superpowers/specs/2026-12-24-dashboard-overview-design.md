@@ -36,8 +36,8 @@ Everything is about the **last finished month**, because reports of the current 
 | Owner           | Their own branches that have not submitted the month                                    |
 | Branch user     | Their report of the month with its status, and every other report that is still a draft |
 
-- Lists for Admin and Approver show five items, the total, and a link to the full list. Owners see all, because they cannot open Missing reports. **[Call]**
-- A draft that was returned or reopened says so and shows the note. A returned report of an older month must not disappear, so branch users see all their drafts. **[Call]**
+- Lists for Admin and Approver show five items, the total, and a link to the full list. The full list has the same reports in the same order. Owners see all, because they cannot open Missing reports. **[Call]**
+- For branch users, a draft that was returned or reopened says so and shows the note. A returned report of an older month must not disappear, so branch users see all their drafts. **[Call]**
 - Inactive branches are left out: nobody can act on their reports.
 
 ## 5. Figures

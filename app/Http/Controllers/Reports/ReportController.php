@@ -15,6 +15,7 @@ use App\Models\ReportSubjectCount;
 use App\Models\User;
 use App\Support\Reports\ReportMonths;
 use App\Support\TableQuery;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -46,11 +47,12 @@ class ReportController extends Controller
 
         $table = TableQuery::for($reports, $request)
             ->searchableRelation('branch', 'code', 'name')
-            ->sortable(['period', 'status', 'active_students_count'], default: '-period')
+            ->sortable(['period', 'status', 'active_students_count', 'submitted_at'], default: '-period')
             ->filterable([
                 'period' => $periods,
                 'status' => array_column(ReportStatus::cases(), 'value'),
-            ]);
+            ])
+            ->filterableAs('approval', 'waiting', fn (Builder $query) => $query->awaitingApproval());
 
         return Inertia::render('reports/index', [
             'reports' => $table->paginate()->through(fn (MonthlyReport $report): array => [

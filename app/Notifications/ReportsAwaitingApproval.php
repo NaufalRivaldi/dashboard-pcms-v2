@@ -2,7 +2,6 @@
 
 namespace App\Notifications;
 
-use App\Enums\ReportStatus;
 use App\Models\MonthlyReport;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -47,7 +46,7 @@ class ReportsAwaitingApproval extends Notification implements ShouldQueue
                 'reports' => $reports,
                 'remaining' => $total - $reports->count(),
                 'timezone' => config()->string('reports.timezone'),
-                'url' => route('reports.index', ['filter' => ['status' => ReportStatus::Submitted->value]]),
+                'url' => route('reports.index', ['filter' => ['approval' => 'waiting'], 'sort' => 'submitted_at']),
             ]);
     }
 }

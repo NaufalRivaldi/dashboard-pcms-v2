@@ -47,6 +47,16 @@ export default function ReportsIndex({ reports, table, options, can }: Props) {
             label: translatable('Status'),
             options: toFilterOptions(reportStatusLabels),
         },
+        {
+            key: 'approval',
+            label: translatable('Approval'),
+            options: [
+                {
+                    value: 'waiting',
+                    label: translatable('Waiting for approval'),
+                },
+            ],
+        },
     ];
 
     const columns: Column<ReportListItem>[] = [

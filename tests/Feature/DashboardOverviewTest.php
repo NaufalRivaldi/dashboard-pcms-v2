@@ -175,3 +175,42 @@ test('the number of queries does not grow with the number of branches', function
 
     expect($countQueries())->toBe($before);
 });
+
+test('the full list of waiting reports matches the dashboard', function () {
+    $newest = MonthlyReport::factory()->submitted()->create(['period' => '2025-12-01', 'submitted_at' => '2026-01-12 08:00:00']);
+    $oldest = MonthlyReport::factory()->submitted()->create(['period' => '2025-10-01', 'submitted_at' => '2026-01-02 08:00:00']);
+    $middle = MonthlyReport::factory()->submitted()->create(['period' => '2025-11-01', 'submitted_at' => '2026-01-07 08:00:00']);
+    MonthlyReport::factory()->submitted()->for(Branch::factory()->create(['is_active' => false]))->create();
+    MonthlyReport::factory()->approved()->create();
+
+    $this->actingAs(User::factory()->approver()->create());
+
+    $this->get(route('dashboard'))->assertInertia(fn (Assert $page) => $page->where('toDo.awaiting_approval.total', 3));
+    $this->get(route('reports.index', ['filter' => ['approval' => 'waiting'], 'sort' => 'submitted_at']))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('reports.data', fn ($reports) => $reports->pluck('id')->all() === [$oldest->id, $middle->id, $newest->id])
+            ->where('table.filter', ['approval' => 'waiting']));
+});
+
+test('the trend shows the same figures as the analysis', function () {
+    $sample = AnalysisSample::create();
+    $analysis = [];
+
+    $this->actingAs($sample->owner)->get(route('analysis.index', ['unit' => 'month', 'from' => '2025-01', 'to' => '2025-12']))
+        ->assertInertia(function (Assert $page) use (&$analysis): void {
+            $analysis = $page->toArray()['props']['figures']['periods'];
+        });
+
+    expect($analysis)->toHaveCount(12);
+    $this->get(route('dashboard'))->assertInertia(fn (Assert $page) => $page->where('trend', $analysis));
+});
+
+test('a reopened report shows its note', function () {
+    $sample = AnalysisSample::create();
+    $report = $sample->branches['AAA']->reports()->where('period', '2025-12-01')->sole();
+    $report->forceFill(['status' => 'draft'])->save();
+    $report->events()->create(['step' => ReportStep::Reopen, 'user_id' => User::factory()->approver()->create()->id, 'note' => 'One payment is missing.']);
+
+    $this->actingAs(User::factory()->branchUser($sample->branches['AAA'])->create())->get(route('dashboard'))
+        ->assertInertia(fn (Assert $page) => $page->where('toDo.own_reports.0.sent_back', ['step' => 'reopen', 'note' => 'One payment is missing.']));
+});

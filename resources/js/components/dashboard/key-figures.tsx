@@ -27,18 +27,28 @@ type Props = {
 };
 
 export default function KeyFigures({ month, previousPeriod, change }: Props) {
-    const { t, formatMoney, formatNumber, formatPeriod } = useTranslation();
+    const { t, locale, formatMoney, formatNumber, formatPeriod } =
+        useTranslation();
 
     const money = (amount: string | null) =>
         amount === null ? '-' : formatMoney(amount);
     const signed = (value: number) =>
         `${value > 0 ? '+' : ''}${formatNumber(value)}`;
+    const formatPercentage = (value: number) =>
+        new Intl.NumberFormat(locale, {
+            style: 'percent',
+            minimumFractionDigits: 1,
+            maximumFractionDigits: 1,
+            signDisplay: 'exceptZero',
+        }).format(value / 100);
     const revenueChange =
-        change?.revenue != null ? `${signed(Number(change.revenue))}%` : null;
+        change?.revenue != null
+            ? formatPercentage(Number(change.revenue))
+            : null;
 
     return (
         <section aria-label={t('Key figures')}>
-            <dl className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            <dl className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
                 <KeyFigure
                     label={t('Revenue')}
                     value={money(month.total)}

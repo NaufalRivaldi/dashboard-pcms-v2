@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use Closure;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
@@ -30,6 +31,9 @@ final class TableQuery
 
     /** @var array<string, list<string>> */
     private array $filterable = [];
+
+    /** @var array<string, array<string, Closure(Builder<TModel>): mixed>> */
+    private array $conditions = [];
 
     /**
      * @param  Builder<TModel>  $query
@@ -94,6 +98,19 @@ final class TableQuery
     public function filterable(array $filters): self
     {
         $this->filterable = $filters;
+
+        return $this;
+    }
+
+    /**
+     * Also accept a filter value that stands for more than one column.
+     *
+     * @param  Closure(Builder<TModel>): mixed  $condition
+     * @return $this
+     */
+    public function filterableAs(string $filter, string $value, Closure $condition): self
+    {
+        $this->conditions[$filter][$value] = $condition;
 
         return $this;
     }
@@ -169,7 +186,13 @@ final class TableQuery
     private function applyFilters(Builder $query): void
     {
         foreach ($this->filters() as $column => $value) {
-            $query->where($query->qualifyColumn($column), $value);
+            $condition = $this->conditions[$column][$value] ?? null;
+
+            if ($condition !== null) {
+                $condition($query);
+            } else {
+                $query->where($query->qualifyColumn($column), $value);
+            }
         }
     }
 
@@ -222,7 +245,7 @@ final class TableQuery
 
         $filters = [];
 
-        foreach ($this->filterable as $column => $acceptedValues) {
+        foreach ([...$this->filterable, ...array_map(array_keys(...), $this->conditions)] as $column => $acceptedValues) {
             $value = $requested[$column] ?? null;
 
             if (is_string($value) && in_array($value, $acceptedValues, true)) {
