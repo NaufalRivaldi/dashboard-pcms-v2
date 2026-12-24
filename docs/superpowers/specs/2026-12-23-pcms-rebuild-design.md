@@ -114,9 +114,8 @@ Records in use cannot be deleted, only deactivated. There are no soft deletes: t
 | `new_students_count`                     | unsigned int, nullable  | LA09                              |
 | `leaving_students_count`                 | unsigned int, nullable  | LA12                              |
 | `on_leave_students_count`                | unsigned int, nullable  | LA13                              |
-| `submitted_by`, `submitted_at`           | FK, timestamp, nullable |                                   |
-| `approved_by`, `approved_at`             | FK, timestamp, nullable | cleared on reopen                 |
-| `review_note`                            | text, nullable          | why it was returned or reopened   |
+| `submitted_by`, `submitted_at`           | FK, timestamp, nullable | empty in a draft                  |
+| `approved_by`, `approved_at`             | FK, timestamp, nullable | empty unless approved             |
 
 A null total means "not provided yet". Index on (`period`, `status`).
 
@@ -128,7 +127,9 @@ A null total means "not provided yet". Index on (`period`, `status`).
 
 **`report_education_counts`**: `monthly_report_id`, `education_level_id`, `students_count`. Unique on the pair. No timestamps.
 
-The three detail tables and `report_parts` are deleted with their report.
+**`report_events`**: every submit, take back, return, approve and reopen, with `step`, `user_id`, `note` and `created_at`. **[Agreed, 2026-12-24]** See `2026-12-24-phase-4-approval-design.md`.
+
+The three detail tables, `report_parts` and `report_events` are deleted with their report.
 
 ## 6. Report flow
 
@@ -147,7 +148,8 @@ Draft ──submit──> Submitted ──approve──> Approved
 - **Delete**: branch users can delete their own drafts. Admins can delete any report. **[Call]**
 - Editing and deleting single payment lines stays possible in a draft; totals are recalculated and the report shows that the payments were edited by hand. **[Agreed]**
 - Only approved reports of active branches count in analysis and report screens, as today. A reopened report leaves them until it is approved again.
-- **Emails**, queued: submitted → all active Approvers; approved, returned or reopened → the submitter.
+- **Take back**: the branch can make a submitted report a draft again until it is approved. **[Agreed, 2026-12-24]**
+- **Emails**, queued: one daily summary of waiting reports to all active Approvers **[Agreed, 2026-12-24]**; approved, returned or reopened → the submitter.
 
 ### File formats
 
@@ -215,7 +217,7 @@ A command reads the old database through a separate, read-only connection and fi
 | 1   | Foundation: login, roles, branch access, two languages, shared table and forms | See Part 2                                                                                                |
 | 2   | Master data and users                                                          | An Admin can manage every master table and user. See `2026-12-23-phase-2-master-data-and-users-design.md` |
 | 3   | Reports: six uploads and manual entry                                          | A branch can complete a draft from real files                                                             |
-| 4   | Submit, approve, return, reopen, emails, PDF                                   | The full flow works for every role                                                                        |
+| 4   | Submit, approve, return, reopen, emails, PDF                                   | The full flow works for every role. See `2026-12-24-phase-4-approval-design.md`                           |
 | 5   | Dashboard, analysis, compare, reports                                          | Figures match a hand-checked sample data set                                                              |
 | 6   | Old data migration                                                             | Reconciliation matches or is explained; Phase 5 figures match the old app                                 |
 | 7   | Go-live                                                                        | Old app closed for input, final migration run, reconciliation accepted                                    |
