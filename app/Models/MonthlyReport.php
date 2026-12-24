@@ -5,6 +5,8 @@ namespace App\Models;
 use App\Enums\PaymentType;
 use App\Enums\ReportPartType;
 use App\Enums\ReportStatus;
+use Brick\Math\BigDecimal;
+use Brick\Math\RoundingMode;
 use Carbon\CarbonImmutable;
 use Database\Factories\MonthlyReportFactory;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -36,7 +38,6 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $submitted_at
  * @property int|null $approved_by
  * @property Carbon|null $approved_at
- * @property string|null $review_note
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
@@ -92,6 +93,30 @@ class MonthlyReport extends Model
         return $this->hasMany(ReportEducationCount::class);
     }
 
+    /**
+     * @return HasMany<ReportEvent, $this>
+     */
+    public function events(): HasMany
+    {
+        return $this->hasMany(ReportEvent::class);
+    }
+
+    /**
+     * @return BelongsTo<User, $this>
+     */
+    public function submitter(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'submitted_by');
+    }
+
+    /**
+     * @return BelongsTo<User, $this>
+     */
+    public function approver(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'approved_by');
+    }
+
     public function isDraft(): bool
     {
         return $this->status === ReportStatus::Draft;
@@ -122,6 +147,30 @@ class MonthlyReport extends Model
             'registration_revenue' => $this->sumPayments(PaymentType::Registration),
             'course_revenue' => $this->sumPayments(PaymentType::Course),
         ]);
+    }
+
+    /**
+     * All revenue together, or null while the payments are missing.
+     */
+    public function revenue(): ?string
+    {
+        if ($this->registration_revenue === null || $this->course_revenue === null) {
+            return null;
+        }
+
+        return (string) BigDecimal::of($this->registration_revenue)->plus($this->course_revenue);
+    }
+
+    /**
+     * What the branch pays to the franchise for this month.
+     */
+    public function royalty(): ?string
+    {
+        $revenue = $this->revenue();
+
+        return $revenue === null
+            ? null
+            : (string) BigDecimal::of($revenue)->multipliedBy(config()->string('reports.royalty_rate'))->toScale(2, RoundingMode::HalfUp);
     }
 
     /**

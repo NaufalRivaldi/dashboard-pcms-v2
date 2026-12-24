@@ -2,6 +2,7 @@
 
 namespace App\Policies;
 
+use App\Enums\ReportStep;
 use App\Enums\UserRole;
 use App\Models\Branch;
 use App\Models\MonthlyReport;
@@ -34,7 +35,24 @@ class MonthlyReportPolicy
 
     public function delete(User $user, MonthlyReport $report): bool
     {
-        return $this->update($user, $report);
+        return $user->isAdmin() || $this->update($user, $report);
+    }
+
+    /**
+     * Whether this step belongs to the user. The status is checked while the step is taken, when nobody else can change it.
+     */
+    public function takeStep(User $user, MonthlyReport $report, ReportStep $step): bool
+    {
+        return $report->branch->is_active && match ($step) {
+            ReportStep::Submit => $this->entersNumbersFor($user, $report),
+            ReportStep::TakeBack => ! $user->isAdmin() && $this->entersNumbersFor($user, $report),
+            ReportStep::Return, ReportStep::Approve, ReportStep::Reopen => $user->isAdmin() || $user->role === UserRole::Approver,
+        };
+    }
+
+    public function exportPdf(User $user, MonthlyReport $report): bool
+    {
+        return ! $report->isDraft() && $this->view($user, $report);
     }
 
     private function entersNumbersFor(User $user, MonthlyReport $report): bool

@@ -53,7 +53,7 @@ test('nobody changes a report that is not a draft or whose branch is inactive', 
 
     foreach ([User::factory()->admin()->create(), User::factory()->branchUser($report->branch)->create()] as $user) {
         expect($user->can('update', $report))->toBeFalse()
-            ->and($user->can('delete', $report))->toBeFalse()
+            ->and($user->can('delete', $report))->toBe($user->isAdmin())
             ->and($user->can('view', $report))->toBeTrue();
     }
 })->with([

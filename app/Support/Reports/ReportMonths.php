@@ -9,9 +9,6 @@ use Carbon\CarbonImmutable;
  */
 final class ReportMonths
 {
-    /** Branches start a new month by their own clock, while the application runs on UTC. */
-    private const string TIMEZONE = 'Asia/Jakarta';
-
     public static function first(): CarbonImmutable
     {
         return CarbonImmutable::parse('2020-01-01');
@@ -19,6 +16,6 @@ final class ReportMonths
 
     public static function latest(): CarbonImmutable
     {
-        return CarbonImmutable::parse(CarbonImmutable::now(self::TIMEZONE)->format('Y-m-01'));
+        return CarbonImmutable::parse(CarbonImmutable::now(config()->string('reports.timezone'))->format('Y-m-01'));
     }
 }
