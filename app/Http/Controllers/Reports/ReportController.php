@@ -110,6 +110,7 @@ class ReportController extends Controller
                     'new_students_count', 'leaving_students_count', 'on_leave_students_count',
                 ]),
                 'education_students_count' => $report->educationStudentsCount(),
+                'has_payments' => $report->payments()->exists(),
                 'period' => $report->period->toDateString(),
                 'branch' => $report->branch->only(['code', 'name']),
                 'parts' => array_map(fn (ReportPartType $type): array => $this->part($report, $type), ReportPartType::cases()),

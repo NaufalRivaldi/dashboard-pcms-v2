@@ -173,7 +173,7 @@ function ViewButton({
     const { t } = useTranslation();
     const { type, source } = part;
 
-    if (type === 'payments' && source === 'uploaded') {
+    if (type === 'payments' && report.has_payments) {
         return (
             <Button variant="outline" size="sm" asChild>
                 <Link href={paymentsIndex(report.id)}>{t('View')}</Link>

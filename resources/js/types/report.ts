@@ -79,6 +79,7 @@ export type MonthlyReport = {
     new_students_count: number | null;
     leaving_students_count: number | null;
     on_leave_students_count: number | null;
+    has_payments: boolean;
     parts: ReportPart[];
     subjects: StudentsCount[];
     education_levels: StudentsCount[];

@@ -182,10 +182,12 @@ test('a branch can finish an imported draft', function () {
 });
 
 test('an imported report opens and tells where it comes from', function () {
+    $this->sample->addSummary(102, '2024', '04');
     app(ImportOldData::class)->handle();
     User::query()->update(['must_change_password' => false]);
 
     $this->actingAs(User::query()->findOrFail(1))->get(route('reports.show', 101))
         ->assertOk()
-        ->assertInertia(fn (Assert $page) => $page->where('report.parts.0.source', 'migrated')->where('report.events', []));
+        ->assertInertia(fn (Assert $page) => $page->where('report.parts.0.source', 'migrated')->where('report.events', [])->where('report.has_payments', true));
+    $this->get(route('reports.show', 102))->assertInertia(fn (Assert $page) => $page->where('report.has_payments', false));
 });
