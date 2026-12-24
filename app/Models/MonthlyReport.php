@@ -5,8 +5,8 @@ namespace App\Models;
 use App\Enums\PaymentType;
 use App\Enums\ReportPartType;
 use App\Enums\ReportStatus;
+use App\Support\Reports\Royalty;
 use Brick\Math\BigDecimal;
-use Brick\Math\RoundingMode;
 use Carbon\CarbonImmutable;
 use Database\Factories\MonthlyReportFactory;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -178,9 +178,7 @@ class MonthlyReport extends Model
     {
         $revenue = $this->revenue();
 
-        return $revenue === null
-            ? null
-            : (string) BigDecimal::of($revenue)->multipliedBy(config()->string('reports.royalty_rate'))->toScale(2, RoundingMode::HalfUp);
+        return $revenue === null ? null : Royalty::of($revenue);
     }
 
     /**
@@ -277,6 +275,20 @@ class MonthlyReport extends Model
     protected function awaitingApproval(Builder $query): Builder
     {
         return $query->where('status', ReportStatus::Submitted)->whereRelation('branch', 'is_active', true);
+    }
+
+    /**
+     * The reports whose numbers count in analysis and rankings.
+     *
+     * @param  Builder<MonthlyReport>  $query
+     * @return Builder<MonthlyReport>
+     */
+    #[Scope]
+    protected function countedFor(Builder $query, User $user): Builder
+    {
+        return $query
+            ->where('status', ReportStatus::Approved)
+            ->whereIn('branch_id', Branch::query()->where('is_active', true)->visibleTo($user)->select('id'));
     }
 
     /**
