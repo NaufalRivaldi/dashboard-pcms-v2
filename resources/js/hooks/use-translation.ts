@@ -8,9 +8,16 @@ export type UseTranslationReturn = {
     locale: AppLocale;
     formatNumber: (value: number) => string;
     formatMoney: (amount: string | number) => string;
+    formatMoneyShort: (amount: number) => string;
     formatMonth: (period: string) => string;
+    formatPeriod: (period: string) => string;
+    formatPeriodShort: (period: string) => string;
     formatDateTime: (timestamp: string) => string;
 };
+
+function isYear(period: string): boolean {
+    return period.length === 4;
+}
 
 export function useTranslation(): UseTranslationReturn {
     const { locale } = usePage().props;
@@ -47,6 +54,37 @@ export function useTranslation(): UseTranslationReturn {
         [locale],
     );
 
+    const formatMoneyShort = useCallback(
+        (amount: number) =>
+            new Intl.NumberFormat(locale, {
+                style: 'currency',
+                currency: 'IDR',
+                notation: 'compact',
+                minimumFractionDigits: 0,
+                maximumFractionDigits: 1,
+            }).format(amount),
+        [locale],
+    );
+
+    /** A month such as 2026-11, or a year. */
+    const formatPeriod = useCallback(
+        (period: string) =>
+            isYear(period) ? period : formatMonth(`${period}-01`),
+        [formatMonth],
+    );
+
+    const formatPeriodShort = useCallback(
+        (period: string) =>
+            isYear(period)
+                ? period
+                : new Intl.DateTimeFormat(locale, {
+                      month: 'short',
+                      year: '2-digit',
+                      timeZone: 'UTC',
+                  }).format(new Date(`${period}-01`)),
+        [locale],
+    );
+
     const formatDateTime = useCallback(
         (timestamp: string) =>
             new Intl.DateTimeFormat(locale, {
@@ -61,7 +99,10 @@ export function useTranslation(): UseTranslationReturn {
         locale,
         formatNumber,
         formatMoney,
+        formatMoneyShort,
         formatMonth,
+        formatPeriod,
+        formatPeriodShort,
         formatDateTime,
     };
 }

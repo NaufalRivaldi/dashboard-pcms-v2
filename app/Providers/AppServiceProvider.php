@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Enums\UserRole;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Date;
@@ -45,6 +46,9 @@ class AppServiceProvider extends ServiceProvider
     private function configureGates(): void
     {
         Gate::define('manage-master-data', fn (User $user): bool => $user->isAdmin());
+        Gate::define('view-analysis', fn (User $user): bool => $user->role !== UserRole::BranchUser);
+        Gate::define('compare-branches', fn (User $user): bool => in_array($user->role, [UserRole::Admin, UserRole::Owner], true));
+        Gate::define('view-missing-reports', fn (User $user): bool => in_array($user->role, [UserRole::Admin, UserRole::Approver], true));
     }
 
     /**

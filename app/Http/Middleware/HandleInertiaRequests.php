@@ -45,6 +45,9 @@ class HandleInertiaRequests extends Middleware
                 'can' => [
                     'manageMasterData' => $request->user()?->can('manage-master-data') ?? false,
                     'manageUsers' => $request->user()?->can('viewAny', User::class) ?? false,
+                    'viewAnalysis' => $request->user()?->can('view-analysis') ?? false,
+                    'compareBranches' => $request->user()?->can('compare-branches') ?? false,
+                    'viewMissingReports' => $request->user()?->can('view-missing-reports') ?? false,
                 ],
             ],
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',

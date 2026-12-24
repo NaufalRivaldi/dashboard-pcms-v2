@@ -18,3 +18,4 @@ require __DIR__.'/settings.php';
 require __DIR__.'/master.php';
 require __DIR__.'/users.php';
 require __DIR__.'/reports.php';
+require __DIR__.'/analysis.php';

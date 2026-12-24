@@ -40,6 +40,9 @@ export type Auth = {
     can: {
         manageMasterData: boolean;
         manageUsers: boolean;
+        viewAnalysis: boolean;
+        compareBranches: boolean;
+        viewMissingReports: boolean;
     };
 };
 

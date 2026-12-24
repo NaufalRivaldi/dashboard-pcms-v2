@@ -1,6 +1,7 @@
 import { Link, usePage } from '@inertiajs/react';
 import {
     Building2,
+    ChartLine,
     FileText,
     GraduationCap,
     LayoutGrid,
@@ -23,6 +24,7 @@ import {
 } from '@/components/ui/sidebar';
 import { translatable } from '@/lib/i18n';
 import { dashboard } from '@/routes';
+import { index as analysisIndex } from '@/routes/analysis';
 import { index as branchesIndex } from '@/routes/branches';
 import { index as educationLevelsIndex } from '@/routes/education-levels';
 import { index as regionsIndex } from '@/routes/regions';
@@ -32,21 +34,27 @@ import { index as subjectsIndex } from '@/routes/subjects';
 import { index as usersIndex } from '@/routes/users';
 import type { NavItem } from '@/types';
 
-const mainNavItems: NavItem[] = [
-    {
-        title: translatable('Dashboard'),
-        href: dashboard(),
-        icon: LayoutGrid,
-    },
-    {
-        title: translatable('Reports'),
-        href: reportsIndex(),
-        icon: FileText,
-    },
-];
-
 export function AppSidebar() {
     const { can } = usePage().props.auth;
+
+    const mainNavItems: NavItem[] = [
+        {
+            title: translatable('Dashboard'),
+            href: dashboard(),
+            icon: LayoutGrid,
+        },
+        {
+            title: translatable('Reports'),
+            href: reportsIndex(),
+            icon: FileText,
+        },
+        {
+            title: translatable('Analysis'),
+            href: analysisIndex(),
+            icon: ChartLine,
+            visible: can.viewAnalysis,
+        },
+    ];
 
     const masterDataNavItems: NavItem[] = [
         {
