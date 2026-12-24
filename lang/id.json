@@ -370,5 +370,14 @@
     "Delete payment": "Hapus pembayaran",
     "Edit payment :code": "Ubah pembayaran :code",
     "The report will show that payments were edited by hand.": "Laporan akan menunjukkan bahwa pembayaran diubah manual.",
-    "a quotation mark is missing or in the wrong place.": "tanda kutip kurang atau salah tempat."
+    "a quotation mark is missing or in the wrong place.": "tanda kutip kurang atau salah tempat.",
+    "Report submitted.": "Laporan diajukan.",
+    "Report taken back.": "Laporan ditarik kembali.",
+    "Report returned.": "Laporan dikembalikan.",
+    "Report approved.": "Laporan disetujui.",
+    "Report reopened.": "Laporan dibuka kembali.",
+    "Fill these parts first: :parts.": "Isi bagian ini terlebih dahulu: :parts.",
+    "Confirm that these are zero: :parts.": "Konfirmasi bahwa bagian ini nol: :parts.",
+    "Note": "Catatan",
+    "This report has changed in the meantime. Check it again before you continue.": "Laporan ini sudah berubah. Periksa kembali sebelum melanjutkan."
 }

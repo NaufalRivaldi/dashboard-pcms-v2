@@ -4,11 +4,13 @@ namespace App\Http\Controllers\Reports;
 
 use App\Enums\ReportPartType;
 use App\Enums\ReportStatus;
+use App\Enums\ReportStep;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Reports\StartReportRequest;
 use App\Models\Branch;
 use App\Models\MonthlyReport;
 use App\Models\ReportEducationCount;
+use App\Models\ReportEvent;
 use App\Models\ReportSubjectCount;
 use App\Models\User;
 use App\Support\Reports\ReportMonths;
@@ -16,6 +18,7 @@ use App\Support\TableQuery;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -95,6 +98,7 @@ class ReportController extends Controller
             'parts' => ['user:id,name', 'editor:id,name'],
             'subjectCounts.subject:id,name',
             'educationCounts.educationLevel:id,name,sort_order',
+            'events' => fn ($events) => $events->with('user:id,name')->orderByDesc('id'),
         ]);
 
         return Inertia::render('reports/show', [
@@ -124,6 +128,11 @@ class ReportController extends Controller
                     ])
                     ->values(),
                 'warnings' => $report->warnings(),
+                'last_event_id' => $report->events->first()?->id,
+                'events' => $report->events->map(fn (ReportEvent $event): array => [
+                    ...$event->only(['id', 'step', 'note', 'created_at']),
+                    'user' => $event->user->name,
+                ]),
             ],
             'options' => [
                 'subjects' => $report->countableRecords(ReportPartType::Subjects),
@@ -132,22 +141,41 @@ class ReportController extends Controller
             'can' => [
                 'update' => $request->user()->can('update', $report),
                 'delete' => $request->user()->can('delete', $report),
+                'export' => $request->user()->can('exportPdf', $report),
+                'steps' => $this->possibleSteps($request->user(), $report),
             ],
         ]);
     }
 
     /**
-     * Delete a draft with everything in it.
+     * Delete a report with everything in it.
      */
-    public function destroy(MonthlyReport $report): RedirectResponse
+    public function destroy(Request $request, MonthlyReport $report): RedirectResponse
     {
         Gate::authorize('delete', $report);
 
-        $report->delete();
+        DB::transaction(function () use ($request, $report): void {
+            if (! $request->user()->isAdmin()) {
+                $report->lockDraft();
+            }
+
+            $report->delete();
+        });
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Report deleted.')]);
 
         return to_route('reports.index');
+    }
+
+    /**
+     * @return list<ReportStep>
+     */
+    private function possibleSteps(User $user, MonthlyReport $report): array
+    {
+        return array_values(array_filter(
+            ReportStep::cases(),
+            fn (ReportStep $step): bool => $step->startsAt() === $report->status && $user->can('takeStep', [$report, $step]),
+        ));
     }
 
     /**

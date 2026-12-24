@@ -123,6 +123,16 @@ class MonthlyReport extends Model
     }
 
     /**
+     * Identifies what has happened to the report so far.
+     */
+    public function lastEventId(): ?int
+    {
+        $id = $this->events()->max('id');
+
+        return $id === null ? null : (int) $id;
+    }
+
+    /**
      * Read the report again and hold it until the transaction ends, so that changes happen one after the other.
      *
      * @throws AuthorizationException When the report stopped being a draft in the meantime.

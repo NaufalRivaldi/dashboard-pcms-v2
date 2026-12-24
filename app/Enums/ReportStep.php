@@ -31,6 +31,17 @@ enum ReportStep: string
         };
     }
 
+    public function confirmation(): string
+    {
+        return match ($this) {
+            self::Submit => __('Report submitted.'),
+            self::TakeBack => __('Report taken back.'),
+            self::Return => __('Report returned.'),
+            self::Approve => __('Report approved.'),
+            self::Reopen => __('Report reopened.'),
+        };
+    }
+
     public function needsNote(): bool
     {
         return $this === self::Return || $this === self::Reopen;

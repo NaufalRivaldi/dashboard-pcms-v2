@@ -173,7 +173,7 @@ test('the report shows all six parts', function () {
             ->where('report.parts.0.edited_by', null)
             ->where('report.parts.5.type', 'on_leave_students')
             ->where('report.parts.5.source', null)
-            ->where('can', ['update' => true, 'delete' => true]));
+            ->where('can', ['update' => true, 'delete' => true, 'export' => false, 'steps' => ['submit']]));
 });
 
 test('reports of other branches are not shown', function () {
