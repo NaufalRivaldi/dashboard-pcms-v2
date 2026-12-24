@@ -44,3 +44,13 @@ export type EducationLevel = {
     color: string | null;
     sort_order: number;
 };
+
+/** A branch on the map of the dashboard. */
+export type BranchLocation = {
+    id: number;
+    code: string;
+    name: string;
+    region: string | null;
+    latitude: number | null;
+    longitude: number | null;
+};

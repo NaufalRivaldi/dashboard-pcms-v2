@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Auth\ChangePasswordController;
+use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\LocaleController;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
@@ -10,7 +11,7 @@ Route::get('/', fn () => to_route(Auth::check() ? 'dashboard' : 'login'))->name(
 Route::put('locale', LocaleController::class)->name('locale.update');
 
 Route::middleware('auth')->group(function () {
-    Route::inertia('dashboard', 'dashboard')->name('dashboard');
+    Route::get('dashboard', DashboardController::class)->name('dashboard');
     Route::get('change-password', ChangePasswordController::class)->name('password.change');
 });
 
