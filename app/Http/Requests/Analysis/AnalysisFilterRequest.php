@@ -20,18 +20,19 @@ abstract class AnalysisFilterRequest extends FormRequest
 
     private ?BranchOptions $options = null;
 
+    private ?AnalysisRange $chosenRange = null;
+
     public function options(): BranchOptions
     {
         return $this->options ??= new BranchOptions($this->user());
     }
 
+    /**
+     * The chosen dates, also when they are refused, so that the form shows what the error is about.
+     */
     public function range(): AnalysisRange
     {
-        if ($this->filterErrors() !== [] || ! $this->filled('unit')) {
-            return AnalysisRange::lastTwelveMonths();
-        }
-
-        return new AnalysisRange($this->unit(), $this->month('from'), $this->month('to'));
+        return $this->chosenRange ?? AnalysisRange::lastTwelveMonths();
     }
 
     /**
@@ -101,11 +102,12 @@ abstract class AnalysisFilterRequest extends FormRequest
     public function after(): array
     {
         return [function (Validator $validator): void {
-            if ($validator->errors()->isNotEmpty() || ! $this->filled('unit')) {
+            if ($validator->errors()->hasAny(['unit', 'from', 'to']) || ! $this->filled('unit')) {
                 return;
             }
 
             [$from, $to] = [$this->month('from'), $this->month('to')];
+            $this->chosenRange = new AnalysisRange($this->unit(), $from, $to);
 
             if ($to < $from) {
                 $validator->errors()->add('to', __('The end cannot be before the start.'));

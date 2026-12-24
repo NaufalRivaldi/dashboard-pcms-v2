@@ -106,8 +106,6 @@ test('a wrong address is explained instead of failing', function (array $query, 
             ->where('figures', null)
             ->has("filterErrors.{$field}"));
 })->with([
-    'end before start' => [['unit' => 'month', 'from' => '2025-12', 'to' => '2025-11'], 'to'],
-    'too many months' => [['unit' => 'month', 'from' => '2022-12', 'to' => '2025-12'], 'to'],
     'month that does not exist' => [['unit' => 'month', 'from' => '2025-13', 'to' => '2025-12'], 'from'],
     'list instead of a month' => [['unit' => 'month', 'from' => ['x'], 'to' => '2025-12'], 'from'],
     'year for a month' => [['unit' => 'month', 'from' => '2025', 'to' => '2025'], 'from'],
@@ -134,3 +132,16 @@ test('the page opens without any branch or report', function () {
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page->where('figures.branches', 0)->where('options.branch', []));
 });
+
+test('a refused choice keeps the chosen dates', function (string $from, string $to, array $choice, string $field) {
+    $this->actingAs(User::factory()->admin()->create())
+        ->get(route('analysis.index', ['unit' => 'month', 'from' => $from, 'to' => $to, ...$choice]))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('range', ['unit' => 'month', 'from' => $from, 'to' => $to])
+            ->where('figures', null)
+            ->has("filterErrors.{$field}"));
+})->with([
+    'end before start' => ['2025-12', '2025-11', [], 'to'],
+    'too many months' => ['2022-12', '2025-12', [], 'to'],
+    'unknown branch' => ['2025-06', '2025-08', ['group' => 'branch', 'id' => 999], 'id'],
+]);
