@@ -91,6 +91,7 @@ const sourceLabels: Record<ReportPartSource, string> = {
     uploaded: translatable('Uploaded'),
     manual: translatable('Entered by hand'),
     confirmed_zero: translatable('Confirmed as zero'),
+    migrated: translatable('From the old app'),
 };
 
 function SourceBadge({ source }: { source: ReportPartSource | null }) {

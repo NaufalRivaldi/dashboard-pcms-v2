@@ -10,10 +10,14 @@ export type ReportPartType =
     | 'leaving_students'
     | 'on_leave_students';
 
-export type ReportPartSource = 'uploaded' | 'manual' | 'confirmed_zero';
+export type ReportPartSource =
+    | 'uploaded'
+    | 'manual'
+    | 'confirmed_zero'
+    | 'migrated';
 
 /** The ways to fill a part from its dialog. */
-export type ReportFillSource = Exclude<ReportPartSource, 'confirmed_zero'>;
+export type ReportFillSource = Extract<ReportPartSource, 'uploaded' | 'manual'>;
 
 export type ReportStep =
     | 'submit'

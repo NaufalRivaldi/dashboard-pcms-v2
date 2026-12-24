@@ -44,10 +44,10 @@ Each line is pinned by a test in the task named.
 - Produces methods returning `Collection<int, stdClass>` or `LazyCollection`: `regions()`, `subRegions()`, `branches()`, `users()`, `subjects()`, `educationLevels()`, `summaries()`, `subjectCounts()`, `educationCounts()`, `files()` (branch, period, part type, user, time, count or detail id), `payments(int $id)`, `subjectDetails(int $id)`, `educationDetails(int $id)`. Months come out as `Y-m-01`, or null when they are not a real month.
 - `OldDataSample::create()` builds the old tables on the in-memory `old` connection and fills them with one case for every line of section 3 of the spec.
 
-- [ ] **Step 1:** Failing tests: `it reads months as the first day of the month`, `it refuses an export without the monthly totals` (message contains `summary` and `users`), `it does not change the old database` (row counts equal before and after a full read).
-- [ ] **Step 2:** Run, expect failure: class not found.
-- [ ] **Step 3:** Implement.
-- [ ] **Step 4:** Run, expect pass. Commit `feat: read the database of the old app`.
+- [x] **Step 1:** Failing tests: `it reads months as the first day of the month`, `it refuses an export without the monthly totals` (message contains `summary` and `users`), `it does not change the old database` (row counts equal before and after a full read).
+- [x] **Step 2:** Run, expect failure: class not found.
+- [x] **Step 3:** Implement.
+- [x] **Step 4:** Run, expect pass. Commit `feat: read the database of the old app`.
 
 ### Task 2: Master data, users and branches
 
@@ -60,7 +60,7 @@ Each line is pinned by a test in the task named.
 - `PeopleAndBranches::subjectIds(): array<int, int>`: old to new subject, for merged subjects.
 - `Numbering::continueAfterCopied(string ...$tables): void`: sets the Postgres sequences; does nothing on SQLite.
 
-- [ ] **Step 1:** Failing tests:
+- [x] **Step 1:** Failing tests:
     - users keep number, name, email and role (levels 1 to 4 become admin, owner, approver, branch_user), are active, Indonesian, and must change their password;
     - `Hash::check('password', ...)` holds, the old hash is gone, and another `OLD_DATA_PASSWORD` is respected;
     - `Budi` and `budi` become `budi` and `budi-2`, or `budi-3` when `budi-2` exists, and both are listed;
@@ -68,7 +68,7 @@ Each line is pinned by a test in the task named.
     - two subjects with the same name become one, and the three spellings belong to the right subject;
     - an unknown level stops with the username in the message;
     - after the import `User::factory()->create()` and the same for branches and subjects succeed.
-- [ ] **Step 2 to 4:** Fail, implement, pass. Commit `feat: import users, branches and master data`.
+- [x] **Step 2 to 4:** Fail, implement, pass. Commit `feat: import users, branches and master data`.
 
 ### Task 3: Monthly totals
 
@@ -76,7 +76,7 @@ Each line is pinned by a test in the task named.
 
 **Interfaces:** `MonthlyTotals::import(OldDatabase $old, ImportReport $report, array $subjectIds): void`.
 
-- [ ] **Step 1:** Failing tests:
+- [x] **Step 1:** Failing tests:
     - an approved total keeps its number, month, six figures, submitter, approver and both times, has six parts with source `migrated` and no history;
     - a total that is not approved becomes submitted, without approver;
     - demo rows and counts without a total are skipped and counted;
@@ -85,7 +85,7 @@ Each line is pinned by a test in the task named.
     - a total without counts, and one with more leaving than active students, is copied and listed;
     - stops with branch and month in the message for: the same month twice, a negative number, an unknown branch or user, an impossible month;
     - the report page of an imported report opens and shows "From the old app".
-- [ ] **Step 2 to 4:** Fail, implement, pass. Commit `feat: import the approved months of the old app`.
+- [x] **Step 2 to 4:** Fail, implement, pass. Commit `feat: import the approved months of the old app`.
 
 ### Task 4: Unfinished months
 
@@ -93,12 +93,12 @@ Each line is pinned by a test in the task named.
 
 **Interfaces:** `UnfinishedMonths::import(OldDatabase $old, ImportReport $report, array $subjectIds): void`. Runs after Task 3, with new numbers.
 
-- [ ] **Step 1:** Failing tests:
+- [x] **Step 1:** Failing tests:
     - files of one branch and month become one draft with only those parts, whatever the year;
     - payments give revenue, subject counts give active students, figures of missing parts stay null;
     - months before January 2020 or after the current month are skipped and listed;
     - a branch user can complete, submit, and an approver can approve such a draft.
-- [ ] **Step 2 to 4:** Fail, implement, pass. Commit `feat: import unfinished months as drafts`.
+- [x] **Step 2 to 4:** Fail, implement, pass. Commit `feat: import unfinished months as drafts`.
 
 ### Task 5: Comparison and the command
 
@@ -110,7 +110,7 @@ Each line is pinned by a test in the task named.
 - `ImportOldData::handle(bool $keep, bool $replace): ImportReport`.
 - Command `old-data:import {--check} {--replace}`; exit code 1 with a clear message on `OldDataException`.
 
-- [ ] **Step 1:** Failing tests:
+- [x] **Step 1:** Failing tests:
     - a full import prints the totals per year and writes the report file; the file contains no payer name, email address or password;
     - `--check` shows the same report and leaves the target empty;
     - a target with a user, branch or report is refused;
@@ -118,15 +118,15 @@ Each line is pinned by a test in the task named.
     - `--replace` is refused after a step was taken, a file was uploaded or a payment was edited, and removes nothing;
     - an error in the comparison leaves the target empty (change a figure through a listener between import and comparison);
     - the report warns while the starting password is `password`.
-- [ ] **Step 2 to 4:** Fail, implement, pass. Commit `feat: add the command that imports the old data`.
+- [x] **Step 2 to 4:** Fail, implement, pass. Commit `feat: add the command that imports the old data`.
 
 ### Task 6: The August copy
 
 No new code unless something is found. The target is the private Postgres in the scratchpad; the source is the local old database, read-only.
 
-- [ ] **Step 1:** Run `--check`, then the import. Expected: 3,003 reports with a total and 18 drafts, no unexplained difference, every count of section 3 of the spec. Note the duration.
-- [ ] **Step 2:** Compare `ReportFigures` with the old app's queries for every year and month: revenue, new, leaving and on-leave students, and active students per month. Expected: equal.
-- [ ] **Step 3:** Run it again with the computer's time zone set to UTC. Expected: the same times.
-- [ ] **Step 4:** Open every page as the four roles on desktop and phone with the real data; every page under one second. Screenshots stay in the scratchpad.
-- [ ] **Step 5:** Row counts of the old database are the same as before. Update "Current state" in `CLAUDE.md`. One fresh reviewer checks the whole branch; one round of fixes.
-- [ ] **Step 6:** Remove the private copy of the real data and the screenshots.
+- [x] **Step 1:** Run `--check`, then the import. Expected: 3,003 reports with a total and 18 drafts, no unexplained difference, every count of section 3 of the spec. Note the duration.
+- [x] **Step 2:** Compare `ReportFigures` with the old app's queries for every year and month: revenue, new, leaving and on-leave students, and active students per month. Expected: equal.
+- [x] **Step 3:** Run it again with the computer's time zone set to UTC. Expected: the same times.
+- [x] **Step 4:** Open every page as the four roles on desktop and phone with the real data; every page under one second. Screenshots stay in the scratchpad.
+- [x] **Step 5:** Row counts of the old database are the same as before. Update "Current state" in `CLAUDE.md`. One fresh reviewer checks the whole branch; one round of fixes.
+- [x] **Step 6:** Remove the private copy of the real data and the screenshots.
