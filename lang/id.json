@@ -457,5 +457,20 @@
     "Map of the branches": "Peta cabang",
     "Branches without a position on the map": "Cabang tanpa posisi di peta",
     "Print": "Cetak",
-    "Approved monthly reports": "Laporan bulanan disetujui"
+    "Approved monthly reports": "Laporan bulanan disetujui",
+    "Waiting for approval": "Menunggu persetujuan",
+    "No report is waiting for approval.": "Tidak ada laporan yang menunggu persetujuan.",
+    "Since :date": "Sejak :date",
+    "Show all": "Tampilkan semua",
+    "Not submitted yet": "Belum diajukan",
+    "Every active branch has submitted its report.": "Semua cabang aktif sudah mengajukan laporannya.",
+    "Your reports": "Laporan Anda",
+    "To do": "Yang perlu dikerjakan",
+    "Key figures": "Angka utama",
+    "Approved reports": "Laporan disetujui",
+    "Changes since :month compare only branches approved in both months: :count.": "Perubahan sejak :month hanya membandingkan cabang yang disetujui pada kedua bulan: :count.",
+    "Show the numbers": "Tampilkan angka",
+    "Months in which not every branch has an approved report look lower.": "Bulan dengan laporan cabang yang belum semuanya disetujui terlihat lebih rendah.",
+    "Last twelve months": "Dua belas bulan terakhir",
+    "Approved numbers of :month": "Angka yang disetujui untuk :month"
 }

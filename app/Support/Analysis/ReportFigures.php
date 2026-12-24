@@ -9,6 +9,7 @@ use App\Models\User;
 use App\Support\Reports\Royalty;
 use Brick\Math\BigDecimal;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use stdClass;
 
@@ -37,36 +38,12 @@ final class ReportFigures
      */
     public static function for(User $user, AnalysisRange $range, ?BranchGroup $group = null, ?int $id = null): array
     {
-        $branches = Branch::query()->where('is_active', true)->visibleTo($user);
-
-        if ($group !== null) {
-            $branches->where($group->column(), $id);
-        }
-
-        $reports = MonthlyReport::query()
-            ->countedFor($user)
-            ->whereIn('branch_id', $branches->clone()->select('id'))
-            ->whereBetween('period', $range->bounds());
+        $branches = self::branches($user, $group, $id);
+        $reports = self::reports($user, $range, $branches);
         $latestReports = LatestReports::of($reports, $range);
-
-        $sums = $reports->clone()->toBase()
-            ->groupBy('period')
-            ->selectRaw('period, count(*) as reports, sum(registration_revenue) as registration, sum(course_revenue) as course')
-            ->selectRaw('sum(new_students_count) as new, sum(leaving_students_count) as leaving')
-            ->get()
-            ->groupBy(fn (stdClass $month): string => self::periodOf($range, $month));
-
-        $moments = $latestReports->clone()->toBase()
-            ->groupBy('period')
-            ->selectRaw('period, count(*) as branches, sum(active_students_count) as active, sum(on_leave_students_count) as on_leave')
-            ->get()
-            ->groupBy(fn (stdClass $month): string => self::periodOf($range, $month));
-
         $branchCount = $branches->count();
-        $periods = array_map(
-            fn (string $period): array => self::period($period, $branchCount * $range->monthsIn($period), $sums->get($period), $moments->get($period)),
-            $range->periods(),
-        );
+        $periods = self::periods($range, $reports, $latestReports, $branchCount);
+
         $breakdown = new StudentBreakdown(
             $latestReports,
             'period',
@@ -82,6 +59,67 @@ final class ReportFigures
             'subjects' => array_values($breakdown->subjects()->sortByDesc(fn (array $subject): int => $subject['counts'][$lastPeriod] ?? 0)->all()),
             'education_levels' => array_values($breakdown->educationLevels()->all()),
         ];
+    }
+
+    /**
+     * The same figures of all branches, without the subjects and education levels.
+     *
+     * @return list<PeriodFigures>
+     */
+    public static function trend(User $user, AnalysisRange $range): array
+    {
+        $branches = self::branches($user);
+        $reports = self::reports($user, $range, $branches);
+
+        return self::periods($range, $reports, LatestReports::of($reports, $range), $branches->count());
+    }
+
+    /**
+     * @return Builder<Branch>
+     */
+    private static function branches(User $user, ?BranchGroup $group = null, ?int $id = null): Builder
+    {
+        $branches = Branch::query()->where('is_active', true)->visibleTo($user);
+
+        return $group === null ? $branches : $branches->where($group->column(), $id);
+    }
+
+    /**
+     * @param  Builder<Branch>  $branches
+     * @return Builder<MonthlyReport>
+     */
+    private static function reports(User $user, AnalysisRange $range, Builder $branches): Builder
+    {
+        return MonthlyReport::query()
+            ->countedFor($user)
+            ->whereIn('branch_id', $branches->clone()->select('id'))
+            ->whereBetween('period', $range->bounds());
+    }
+
+    /**
+     * @param  Builder<MonthlyReport>  $reports
+     * @param  Builder<MonthlyReport>  $latestReports
+     * @return list<PeriodFigures>
+     */
+    private static function periods(AnalysisRange $range, Builder $reports, Builder $latestReports, int $branchCount): array
+    {
+        $sums = $reports->clone()->toBase()
+            ->groupBy('period')
+            ->selectRaw('period, count(*) as reports, sum(registration_revenue) as registration, sum(course_revenue) as course')
+            ->selectRaw('sum(new_students_count) as new, sum(leaving_students_count) as leaving')
+            ->get()
+            ->groupBy(fn (stdClass $month): string => self::periodOf($range, $month));
+
+        $moments = $latestReports->clone()->toBase()
+            ->groupBy('period')
+            ->selectRaw('period, count(*) as branches, sum(active_students_count) as active, sum(on_leave_students_count) as on_leave')
+            ->get()
+            ->groupBy(fn (stdClass $month): string => self::periodOf($range, $month));
+
+        return array_map(
+            fn (string $period): array => self::period($period, $branchCount * $range->monthsIn($period), $sums->get($period), $moments->get($period)),
+            $range->periods(),
+        );
     }
 
     private static function periodOf(AnalysisRange $range, stdClass $month): string

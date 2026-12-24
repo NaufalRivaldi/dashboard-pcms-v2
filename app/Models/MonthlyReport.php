@@ -19,6 +19,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Carbon;
 
 /**
@@ -99,6 +100,14 @@ class MonthlyReport extends Model
     public function events(): HasMany
     {
         return $this->hasMany(ReportEvent::class);
+    }
+
+    /**
+     * @return HasOne<ReportEvent, $this>
+     */
+    public function latestEvent(): HasOne
+    {
+        return $this->hasOne(ReportEvent::class)->latestOfMany();
     }
 
     /**

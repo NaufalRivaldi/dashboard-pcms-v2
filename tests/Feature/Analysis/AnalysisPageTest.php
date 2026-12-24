@@ -56,7 +56,7 @@ test('the address decides what is analysed', function () {
         ->get(route('analysis.index', ['unit' => 'month', 'from' => '2025-11', 'to' => '2025-12', 'group' => 'region', 'id' => $region->id]))
         ->assertInertia(fn (Assert $page) => $page
             ->where('range', ['unit' => 'month', 'from' => '2025-11', 'to' => '2025-12'])
-            ->where('selection', ['group' => 'region', 'id' => $region->id, 'name' => 'R1'])
+            ->where('selection', ['group' => 'region', 'id' => $region->id, 'name' => 'Region R1'])
             ->where('figures.branches', 2)
             ->where('figures.periods', fn ($periods) => $periods->pluck('total')->all() === ['6000000.00', '8200000.00']));
 
@@ -73,8 +73,8 @@ test('owners choose from their own active branches only', function () {
         ->assertInertia(fn (Assert $page) => $page
             ->where('options', fn ($options) => $options->map(fn ($records) => array_column($records, 'name'))->all() === [
                 'branch' => ['AAA - Branch AAA', 'BBB - Branch BBB'],
-                'region' => ['R1'],
-                'sub_region' => ['S1', 'S2'],
+                'region' => ['Region R1'],
+                'sub_region' => ['Sub-region S1', 'Sub-region S2'],
             ])
             ->where('figures.branches', 2));
 });

@@ -35,8 +35,8 @@ final readonly class AnalysisSample
     {
         $owner = User::factory()->owner()->create();
         $otherOwner = User::factory()->owner()->create();
-        $regions = ['R1' => Region::factory()->create(['name' => 'R1']), 'R2' => Region::factory()->create(['name' => 'R2'])];
-        $subRegions = ['S1' => SubRegion::factory()->create(['name' => 'S1']), 'S2' => SubRegion::factory()->create(['name' => 'S2'])];
+        $regions = ['R1' => Region::factory()->create(['name' => 'Region R1']), 'R2' => Region::factory()->create(['name' => 'Region R2'])];
+        $subRegions = ['S1' => SubRegion::factory()->create(['name' => 'Sub-region S1']), 'S2' => SubRegion::factory()->create(['name' => 'Sub-region S2'])];
 
         $branch = fn (string $code, string $region, string $subRegion, User $owner, bool $isActive = true): Branch => Branch::factory()->create([
             'code' => $code,

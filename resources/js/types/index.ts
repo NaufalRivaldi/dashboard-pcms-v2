@@ -1,4 +1,5 @@
 export type * from './analysis';
+export type * from './dashboard';
 export type * from './auth';
 export type * from './master';
 export type * from './navigation';

@@ -3,15 +3,13 @@
 namespace App\Http\Controllers\Analysis;
 
 use App\Enums\ReportPartType;
-use App\Enums\ReportStatus;
 use App\Http\Controllers\Controller;
 use App\Models\Branch;
 use App\Models\ReportPart;
+use App\Support\Reports\MissingReports;
 use App\Support\Reports\ReportMonths;
 use App\Support\TableQuery;
 use Carbon\CarbonImmutable;
-use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Query\JoinClause;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
@@ -19,10 +17,6 @@ use Inertia\Response;
 
 class MissingReportController extends Controller
 {
-    private const string NOT_STARTED = 'not_started';
-
-    private const string DRAFT = 'draft';
-
     /**
      * Show the active branches that have not submitted their report of one month.
      */
@@ -31,11 +25,11 @@ class MissingReportController extends Controller
         Gate::authorize('view-missing-reports');
 
         $period = $this->period($request);
-        $table = TableQuery::for($this->branchesWithoutReport($period), $request)
+        $table = TableQuery::for(MissingReports::in($period)->with('owner:id,name'), $request)
             ->searchable('code', 'name')
             ->searchableRelation('owner', 'name')
             ->sortable(['code', 'name'], default: 'code')
-            ->filterable(['state' => [self::NOT_STARTED, self::DRAFT]]);
+            ->filterable(['state' => [MissingReports::NOT_STARTED, MissingReports::DRAFT]]);
 
         $branches = $table->paginate();
         $parts = ReportPart::query()
@@ -61,27 +55,6 @@ class MissingReportController extends Controller
             ]),
             'table' => $table->state(),
         ]);
-    }
-
-    /**
-     * Named like the table itself, so that the calculated state can be filtered like a column.
-     *
-     * @return Builder<Branch>
-     */
-    private function branchesWithoutReport(CarbonImmutable $period): Builder
-    {
-        $branches = Branch::query()
-            ->where('branches.is_active', true)
-            ->leftJoin('monthly_reports', fn (JoinClause $join) => $join
-                ->on('monthly_reports.branch_id', '=', 'branches.id')
-                ->where('monthly_reports.period', $period->toDateString()))
-            ->where(fn (Builder $query) => $query
-                ->whereNull('monthly_reports.id')
-                ->orWhere('monthly_reports.status', ReportStatus::Draft))
-            ->select(['branches.id', 'branches.code', 'branches.name', 'branches.owner_id', 'monthly_reports.id as report_id'])
-            ->selectRaw('case when monthly_reports.id is null then ? else ? end as state', [self::NOT_STARTED, self::DRAFT]);
-
-        return Branch::query()->fromSub($branches, 'branches')->with('owner:id,name');
     }
 
     private function period(Request $request): CarbonImmutable
