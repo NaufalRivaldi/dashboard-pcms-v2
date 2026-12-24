@@ -17,4 +17,12 @@ enum PeriodUnit: string
             self::Year => 'Y',
         };
     }
+
+    public function months(): int
+    {
+        return match ($this) {
+            self::Month => 1,
+            self::Year => 12,
+        };
+    }
 }

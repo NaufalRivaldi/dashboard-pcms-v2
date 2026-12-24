@@ -12,6 +12,10 @@ use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 use Tests\Support\AnalysisSample;
 
+beforeEach(function () {
+    $this->travelTo('2026-01-15 12:00:00');
+});
+
 function rangeOf(PeriodUnit $unit, string $from, string $to): AnalysisRange
 {
     return new AnalysisRange($unit, CarbonImmutable::parse($from), CarbonImmutable::parse($to));
@@ -20,10 +24,10 @@ function rangeOf(PeriodUnit $unit, string $from, string $to): AnalysisRange
 /**
  * @return array<string, int|string|null>
  */
-function figuresRow(string $period, int $branches, ?string $registration, ?string $course, ?string $total, ?string $royalty, ?int $active, ?int $new, ?int $leaving, ?int $onLeave): array
+function figuresRow(string $period, int $branches, ?string $registration, ?string $course, ?string $total, ?string $royalty, ?int $active, ?int $new, ?int $leaving, ?int $onLeave, int $reports, int $expectedReports): array
 {
     return [
-        'period' => $period, 'branches' => $branches, 'registration' => $registration, 'course' => $course, 'total' => $total,
+        'period' => $period, 'branches' => $branches, 'reports' => $reports, 'expected_reports' => $expectedReports, 'registration' => $registration, 'course' => $course, 'total' => $total,
         'royalty' => $royalty, 'active' => $active, 'new' => $new, 'leaving' => $leaving, 'on_leave' => $onLeave,
     ];
 }
@@ -35,9 +39,9 @@ test('monthly figures add up all branches', function () {
 
     expect($figures['branches'])->toBe(3)
         ->and($figures['periods'])->toBe([
-            figuresRow('2025-11', 2, '1300000.00', '8000000.00', '9300000.00', '930000.00', 80, 6, 5, 1),
-            figuresRow('2025-12', 2, '700000.00', '7500000.00', '8200000.00', '820000.00', 73, 6, 1, 3),
-            figuresRow('2026-01', 2, '750000.55', '8749999.50', '9500000.05', '950000.01', 83, 3, 3, 1),
+            figuresRow('2025-11', 2, '1300000.00', '8000000.00', '9300000.00', '930000.00', 80, 6, 5, 1, 2, 3),
+            figuresRow('2025-12', 2, '700000.00', '7500000.00', '8200000.00', '820000.00', 73, 6, 1, 3, 2, 3),
+            figuresRow('2026-01', 2, '750000.55', '8749999.50', '9500000.05', '950000.01', 83, 3, 3, 1, 2, 3),
         ])
         ->and($figures['totals'])->toBe([
             'registration' => '2750000.55', 'course' => '24249999.50', 'total' => '27000000.05', 'royalty' => '2700000.01',
@@ -58,8 +62,8 @@ test('yearly figures count every branch with its latest month', function () {
     $figures = ReportFigures::for(User::factory()->admin()->create(), rangeOf(PeriodUnit::Year, '2025-01-01', '2026-01-01'));
 
     expect($figures['periods'])->toBe([
-        figuresRow('2025', 3, '2000000.00', '15500000.00', '17500000.00', '1750000.00', 103, 12, 6, 3),
-        figuresRow('2026', 2, '750000.55', '8749999.50', '9500000.05', '950000.01', 83, 3, 3, 1),
+        figuresRow('2025', 3, '2000000.00', '15500000.00', '17500000.00', '1750000.00', 103, 12, 6, 3, 4, 36),
+        figuresRow('2026', 2, '750000.55', '8749999.50', '9500000.05', '950000.01', 83, 3, 3, 1, 2, 3),
     ])
         ->and(array_column($figures['subjects'], 'counts', 'name'))->toBe([
             'DRUM' => ['2025' => 61, '2026' => 61],
@@ -82,7 +86,7 @@ test('a reopened report no longer counts', function () {
 
     $figures = ReportFigures::for(User::factory()->admin()->create(), rangeOf(PeriodUnit::Month, '2026-01-01', '2026-01-01'));
 
-    expect($figures['periods'])->toBe([figuresRow('2026-01', 1, '0.00', '3500000.00', '3500000.00', '350000.00', 28, 0, 2, 1)]);
+    expect($figures['periods'])->toBe([figuresRow('2026-01', 1, '0.00', '3500000.00', '3500000.00', '350000.00', 28, 0, 2, 1, 1, 3)]);
 });
 
 test('a group only contains its own branches', function (BranchGroup $group, string $name, array $expected) {
@@ -108,7 +112,7 @@ test('owners only see the sum of their own branches in a shared region', functio
     $figures = ReportFigures::for($sample->owner, rangeOf(PeriodUnit::Month, '2025-12-01', '2025-12-01'), BranchGroup::Region, $sample->regions['R1']->id);
 
     expect($figures['branches'])->toBe(1)
-        ->and($figures['periods'])->toBe([figuresRow('2025-12', 1, '500000.00', '5500000.00', '6000000.00', '600000.00', 53, 4, 1, 2)]);
+        ->and($figures['periods'])->toBe([figuresRow('2025-12', 1, '500000.00', '5500000.00', '6000000.00', '600000.00', 53, 4, 1, 2, 1, 1)]);
 });
 
 test('a branch that stopped reporting counts with its last month', function () {
@@ -120,7 +124,7 @@ test('a branch that stopped reporting counts with its last month', function () {
 
     $figures = ReportFigures::for(User::factory()->admin()->create(), rangeOf(PeriodUnit::Year, '2024-01-01', '2024-12-01'));
 
-    expect($figures['periods'])->toBe([figuresRow('2024', 1, '600.00', '5400.00', '6000.00', '600.00', 46, 6, 0, 6)])
+    expect($figures['periods'])->toBe([figuresRow('2024', 1, '600.00', '5400.00', '6000.00', '600.00', 46, 6, 0, 6, 6, 36)])
         ->and($figures['subjects'][0]['counts'])->toBe(['2024' => 46]);
 });
 
@@ -131,7 +135,7 @@ test('every month of a long range is listed and months without reports are empty
 
     expect($figures['periods'])->toHaveCount(28)
         ->and(array_column($figures['periods'], 'period'))->toContain('2023-10', '2024-06', '2025-01', '2026-01')
-        ->and($figures['periods'][14])->toBe(figuresRow('2024-12', 0, null, null, null, null, null, null, null, null))
+        ->and($figures['periods'][14])->toBe(figuresRow('2024-12', 0, null, null, null, null, null, null, null, null, 0, 3))
         ->and($figures['subjects'][0]['counts'])->toHaveCount(28)
         ->and($figures['subjects'][0]['counts']['2024-12'])->toBeNull();
 });
@@ -143,7 +147,7 @@ test('there are no figures without reports', function () {
 
     expect($figures)->toBe([
         'branches' => 0,
-        'periods' => [figuresRow('2026', 0, null, null, null, null, null, null, null, null)],
+        'periods' => [figuresRow('2026', 0, null, null, null, null, null, null, null, null, 0, 0)],
         'totals' => ['registration' => null, 'course' => null, 'total' => null, 'royalty' => null, 'new' => null, 'leaving' => null],
         'subjects' => [],
         'education_levels' => [],

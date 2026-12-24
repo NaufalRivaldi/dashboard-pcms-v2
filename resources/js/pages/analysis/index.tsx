@@ -28,10 +28,13 @@ import type {
     BranchGroup,
     FilterErrors,
     PeriodFigures,
+    PeriodUnit,
 } from '@/types';
 
 type Props = {
     range: AnalysisRange;
+    /** What was asked for, also when the choice in it is refused. */
+    group: BranchGroup | null;
     selection: AnalysisSelection | null;
     filterErrors: FilterErrors;
     figures: AnalysisFigures | null;
@@ -41,6 +44,7 @@ type Props = {
 
 function AnalysisFilter({
     range,
+    group: initialGroup,
     selection,
     filterErrors,
     options,
@@ -48,9 +52,7 @@ function AnalysisFilter({
 }: Omit<Props, 'figures'>) {
     const { t } = useTranslation();
     const [requestedRange, setRequestedRange] = useState(range);
-    const [group, setGroup] = useState<BranchGroup | null>(
-        selection?.group ?? null,
-    );
+    const [group, setGroup] = useState(initialGroup);
     const [id, setId] = useState<number | null>(selection?.id ?? null);
 
     return (
@@ -109,9 +111,11 @@ function AnalysisFilter({
 
 function AnalysisCharts({
     figures,
+    unit,
     lastPeriod,
 }: {
     figures: AnalysisFigures;
+    unit: PeriodUnit;
     lastPeriod: string;
 }) {
     const {
@@ -137,10 +141,23 @@ function AnalysisCharts({
                     count: formatNumber(period.branches),
                     total: formatNumber(figures.branches),
                 }),
+                ...(unit === 'year'
+                    ? [
+                          t(':count of :total', {
+                              count: formatNumber(period.reports),
+                              total: formatNumber(period.expected_reports),
+                          }),
+                      ]
+                    : []),
                 ...values(period),
             ],
         }));
-    const headers = [t('Period'), t('Branches reported')];
+    const headers = [
+        t('Period'),
+        t('Branches reported'),
+        ...(unit === 'year' ? [t('Approved monthly reports')] : []),
+    ];
+    const withoutTotal = headers.slice(1).map(() => '');
 
     return (
         <div className="grid gap-6 print:block">
@@ -173,7 +190,7 @@ function AnalysisCharts({
                         total={{
                             label: t('Total'),
                             values: [
-                                '',
+                                ...withoutTotal,
                                 money(totals.registration),
                                 money(totals.course),
                                 money(totals.total),
@@ -207,7 +224,7 @@ function AnalysisCharts({
                         rows={rows(({ royalty }) => [money(royalty)])}
                         total={{
                             label: t('Total'),
-                            values: ['', money(totals.royalty)],
+                            values: [...withoutTotal, money(totals.royalty)],
                         }}
                     />
                 }
@@ -247,7 +264,7 @@ function AnalysisCharts({
                         total={{
                             label: t('Total'),
                             values: [
-                                '',
+                                ...withoutTotal,
                                 '',
                                 count(totals.new),
                                 count(totals.leaving),
@@ -303,7 +320,11 @@ export default function AnalysisIndex({ figures, ...filter }: Props) {
                     </p>
                 )}
                 {figures && lastPeriod && (
-                    <AnalysisCharts figures={figures} lastPeriod={lastPeriod} />
+                    <AnalysisCharts
+                        figures={figures}
+                        unit={range.unit}
+                        lastPeriod={lastPeriod}
+                    />
                 )}
                 {figures && !lastPeriod && (
                     <EmptyFigures>

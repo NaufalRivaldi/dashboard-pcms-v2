@@ -30,6 +30,7 @@ import type {
     ComparedFigures,
     FilterErrors,
     PeriodFigures,
+    PeriodUnit,
 } from '@/types';
 
 const MIN_CHOICES = 2;
@@ -158,10 +159,12 @@ function CompareFilter({
 function CompareCharts({
     series,
     group,
+    unit,
     lastPeriod,
 }: {
     series: ComparedFigures[];
     group: BranchGroup;
+    unit: PeriodUnit;
     lastPeriod: string;
 }) {
     const { t, formatMoney, formatMoneyShort, formatNumber, formatPeriod } =
@@ -265,6 +268,19 @@ function CompareCharts({
                 series={breakdownSeries}
                 chartPeriod={lastPeriod}
             />
+            {unit === 'year' && (
+                <ChartCard
+                    title={t('Approved monthly reports')}
+                    table={table(
+                        t('Approved monthly reports'),
+                        ({ reports, expected_reports }) =>
+                            t(':count of :total', {
+                                count: formatNumber(reports),
+                                total: formatNumber(expected_reports),
+                            }),
+                    )}
+                />
+            )}
             {group !== 'branch' && (
                 <ChartCard
                     title={t('Branches reported')}
@@ -323,6 +339,7 @@ export default function Compare(props: Props) {
                     <CompareCharts
                         series={series}
                         group={group}
+                        unit={range.unit}
                         lastPeriod={lastPeriod}
                     />
                 )}

@@ -21,6 +21,7 @@ class AnalysisController extends Controller
 
         return Inertia::render('analysis/index', [
             'range' => $range->state(),
+            'group' => $request->group(),
             'selection' => $selection,
             'filterErrors' => $errors,
             'figures' => $errors === []

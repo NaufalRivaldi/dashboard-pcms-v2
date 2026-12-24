@@ -145,3 +145,14 @@ test('a refused choice keeps the chosen dates', function (string $from, string $
     'too many months' => ['2022-12', '2025-12', [], 'to'],
     'unknown branch' => ['2025-06', '2025-08', ['group' => 'branch', 'id' => 999], 'id'],
 ]);
+
+test('a refused choice still tells what was asked for', function (array $query) {
+    $this->actingAs(User::factory()->admin()->create())->get(route('analysis.index', $query))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('group', 'region')
+            ->where('selection', null)
+            ->has('filterErrors.id'));
+})->with([
+    'unknown region' => [['group' => 'region', 'id' => 999]],
+    'no region chosen' => [['group' => 'region']],
+]);

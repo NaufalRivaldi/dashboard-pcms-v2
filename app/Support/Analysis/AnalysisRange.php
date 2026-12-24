@@ -54,6 +54,18 @@ final readonly class AnalysisRange
     }
 
     /**
+     * How many reports a branch can have in one period of the range. The running year is not over yet.
+     */
+    public function monthsIn(string $period): int
+    {
+        $latest = ReportMonths::latest();
+
+        return $this->unit === PeriodUnit::Year && (int) $period === $latest->year
+            ? $latest->month
+            : $this->unit->months();
+    }
+
+    /**
      * The month dates to search for in the database.
      *
      * @return array{string, string}

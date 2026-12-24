@@ -43,6 +43,11 @@ class AnalysisRequest extends AnalysisFilterRequest
         ];
     }
 
+    public function group(): ?BranchGroup
+    {
+        return is_string($this->query('group')) ? BranchGroup::tryFrom($this->query('group')) : null;
+    }
+
     /**
      * The branch, region or sub-region to analyse, or null for all branches.
      *
@@ -50,7 +55,7 @@ class AnalysisRequest extends AnalysisFilterRequest
      */
     public function selection(): ?array
     {
-        $group = is_string($this->query('group')) ? BranchGroup::tryFrom($this->query('group')) : null;
+        $group = $this->group();
         $option = $group === null ? null : $this->options()->find($group, $this->integer('id'));
 
         return $option === null ? null : ['group' => $group, ...$option];

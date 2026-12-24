@@ -17,10 +17,13 @@ export type AnalysisLimits = {
     latest: string;
 };
 
-/** Everything except the number of branches is null when nothing was reported. */
+/** Everything except the numbers of branches and reports is null when nothing was reported. */
 export type PeriodFigures = {
     period: string;
     branches: number;
+    reports: number;
+    /** One per month and branch, up to the current month. */
+    expected_reports: number;
     registration: string | null;
     course: string | null;
     total: string | null;

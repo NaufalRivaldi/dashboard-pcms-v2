@@ -18,7 +18,8 @@ use stdClass;
  * @phpstan-import-type BreakdownRow from StudentBreakdown
  *
  * @phpstan-type PeriodFigures array{
- *     period: string, branches: int, registration: string|null, course: string|null, total: string|null, royalty: string|null,
+ *     period: string, branches: int, reports: int, expected_reports: int,
+ *     registration: string|null, course: string|null, total: string|null, royalty: string|null,
  *     active: int|null, new: int|null, leaving: int|null, on_leave: int|null,
  * }
  * @phpstan-type Figures array{
@@ -50,7 +51,7 @@ final class ReportFigures
 
         $sums = $reports->clone()->toBase()
             ->groupBy('period')
-            ->selectRaw('period, sum(registration_revenue) as registration, sum(course_revenue) as course')
+            ->selectRaw('period, count(*) as reports, sum(registration_revenue) as registration, sum(course_revenue) as course')
             ->selectRaw('sum(new_students_count) as new, sum(leaving_students_count) as leaving')
             ->get()
             ->groupBy(fn (stdClass $month): string => self::periodOf($range, $month));
@@ -61,8 +62,9 @@ final class ReportFigures
             ->get()
             ->groupBy(fn (stdClass $month): string => self::periodOf($range, $month));
 
+        $branchCount = $branches->count();
         $periods = array_map(
-            fn (string $period): array => self::period($period, $sums->get($period), $moments->get($period)),
+            fn (string $period): array => self::period($period, $branchCount * $range->monthsIn($period), $sums->get($period), $moments->get($period)),
             $range->periods(),
         );
         $breakdown = new StudentBreakdown(
@@ -74,7 +76,7 @@ final class ReportFigures
         $lastPeriod = array_find(array_reverse($periods), fn (array $period): bool => $period['branches'] > 0)['period'] ?? '';
 
         return [
-            'branches' => $branches->count(),
+            'branches' => $branchCount,
             'periods' => $periods,
             'totals' => self::totals($periods),
             'subjects' => array_values($breakdown->subjects()->sortByDesc(fn (array $subject): int => $subject['counts'][$lastPeriod] ?? 0)->all()),
@@ -92,11 +94,12 @@ final class ReportFigures
      * @param  Collection<int, stdClass>|null  $moments
      * @return PeriodFigures
      */
-    private static function period(string $period, ?Collection $sums, ?Collection $moments): array
+    private static function period(string $period, int $expectedReports, ?Collection $sums, ?Collection $moments): array
     {
         if ($sums === null || $moments === null) {
             return [
-                'period' => $period, 'branches' => 0, 'registration' => null, 'course' => null, 'total' => null, 'royalty' => null,
+                'period' => $period, 'branches' => 0, 'reports' => 0, 'expected_reports' => $expectedReports,
+                'registration' => null, 'course' => null, 'total' => null, 'royalty' => null,
                 'active' => null, 'new' => null, 'leaving' => null, 'on_leave' => null,
             ];
         }
@@ -104,6 +107,8 @@ final class ReportFigures
         return [
             'period' => $period,
             'branches' => (int) $moments->sum('branches'),
+            'reports' => (int) $sums->sum('reports'),
+            'expected_reports' => $expectedReports,
             ...self::revenue(
                 $sums->map(fn (stdClass $month): BigDecimal => Money::fromSum($month->registration)),
                 $sums->map(fn (stdClass $month): BigDecimal => Money::fromSum($month->course)),
