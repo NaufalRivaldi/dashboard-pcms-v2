@@ -11,6 +11,7 @@ import {
     ChartLegend,
     ChartValues,
     seriesColor,
+    AXIS_TEXT,
 } from '@/components/charts/series';
 import { ChartContainer, ChartTooltip } from '@/components/ui/chart';
 import { useTranslation } from '@/hooks/use-translation';
@@ -59,6 +60,7 @@ export default function BreakdownChart({ names, series }: Props) {
                         tickFormatter={formatNumber}
                         tickLine={false}
                         axisLine={false}
+                        tick={AXIS_TEXT}
                         allowDecimals={false}
                     />
                     <YAxis
@@ -71,6 +73,7 @@ export default function BreakdownChart({ names, series }: Props) {
                         }
                         tickLine={false}
                         axisLine={false}
+                        tick={AXIS_TEXT}
                     />
                     <ChartTooltip
                         content={({ active, label }) => {
@@ -79,13 +82,18 @@ export default function BreakdownChart({ names, series }: Props) {
                             return active && row ? (
                                 <ChartValues
                                     title={row.name}
-                                    rows={series.map((bar, index) => ({
-                                        label: bar.label,
-                                        color: seriesColor(index),
-                                        value: formatNumber(
-                                            row.values[index] ?? 0,
-                                        ),
-                                    }))}
+                                    rows={series.map((bar, index) => {
+                                        const value = row.values[index];
+
+                                        return {
+                                            label: bar.label,
+                                            color: seriesColor(index),
+                                            value:
+                                                value === null
+                                                    ? '-'
+                                                    : formatNumber(value),
+                                        };
+                                    })}
                                 />
                             ) : null;
                         }}
@@ -104,7 +112,7 @@ export default function BreakdownChart({ names, series }: Props) {
                         >
                             <LabelList
                                 position="right"
-                                className="fill-foreground"
+                                fill="var(--foreground)"
                                 formatter={(value) =>
                                     typeof value === 'number'
                                         ? formatNumber(value)

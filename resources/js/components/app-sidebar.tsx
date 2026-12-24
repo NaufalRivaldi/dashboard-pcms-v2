@@ -3,6 +3,7 @@ import {
     Building2,
     ChartLine,
     FileText,
+    GitCompareArrows,
     GraduationCap,
     LayoutGrid,
     Map,
@@ -26,6 +27,7 @@ import { translatable } from '@/lib/i18n';
 import { dashboard } from '@/routes';
 import { index as analysisIndex } from '@/routes/analysis';
 import { index as branchesIndex } from '@/routes/branches';
+import { index as compareIndex } from '@/routes/compare';
 import { index as educationLevelsIndex } from '@/routes/education-levels';
 import { index as regionsIndex } from '@/routes/regions';
 import { index as reportsIndex } from '@/routes/reports';
@@ -53,6 +55,12 @@ export function AppSidebar() {
             href: analysisIndex(),
             icon: ChartLine,
             visible: can.viewAnalysis,
+        },
+        {
+            title: translatable('Compare'),
+            href: compareIndex(),
+            icon: GitCompareArrows,
+            visible: can.compareBranches,
         },
     ];
 

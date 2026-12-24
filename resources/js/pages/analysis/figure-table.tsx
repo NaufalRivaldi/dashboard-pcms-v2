@@ -19,7 +19,7 @@ function Row({ row, className }: { row: FigureRow; className?: string }) {
         <tr className={cn('border-t', className)}>
             <th
                 scope="row"
-                className="sticky left-0 bg-card px-3 py-2 text-left font-medium"
+                className="sticky left-0 min-w-36 bg-card px-3 py-2 text-left font-medium"
             >
                 {row.label}
             </th>

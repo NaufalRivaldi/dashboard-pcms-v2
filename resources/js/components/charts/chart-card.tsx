@@ -10,7 +10,7 @@ import {
 type Props = {
     title: string;
     description?: string;
-    chart: ReactNode;
+    chart?: ReactNode;
     /** The same numbers in full, for reading and for screen readers. */
     table: ReactNode;
 };
@@ -27,7 +27,7 @@ export default function ChartCard({ title, description, chart, table }: Props) {
                 )}
             </CardHeader>
             <CardContent className="grid min-w-0 gap-6">
-                <div className="min-w-0">{chart}</div>
+                {chart && <div className="min-w-0">{chart}</div>}
                 {table}
             </CardContent>
         </Card>

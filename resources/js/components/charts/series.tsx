@@ -5,6 +5,8 @@ export type ChartSeries = {
     values: (number | null)[];
 };
 
+export const AXIS_TEXT = { fill: 'var(--muted-foreground)' };
+
 const COLORS = [
     'var(--chart-1)',
     'var(--chart-2)',

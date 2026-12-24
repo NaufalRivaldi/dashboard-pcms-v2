@@ -52,3 +52,7 @@ export type AnalysisSelection = RecordReference & {
 };
 
 export type FilterErrors = Partial<Record<string, string>>;
+
+export type ComparedFigures = RecordReference & {
+    figures: AnalysisFigures;
+};

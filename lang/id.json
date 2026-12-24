@@ -428,5 +428,11 @@
     "The end cannot be before the start.": "Akhir periode tidak boleh sebelum awal periode.",
     "Choose at most :count months, or show the figures per year.": "Pilih paling banyak :count bulan, atau tampilkan angka per tahun.",
     "Subject": "Materi",
-    "Education level": "Tingkat pendidikan"
+    "Education level": "Tingkat pendidikan",
+    "Compare": "Bandingkan",
+    "Add": "Tambah",
+    "Remove choice :number": "Hapus pilihan :number",
+    "Choose two to four to compare.": "Pilih dua sampai empat untuk dibandingkan.",
+    "Choose every branch or region only once.": "Pilih setiap cabang atau wilayah hanya satu kali.",
+    "Choose two to four branches, regions or sub-regions to compare them.": "Pilih dua sampai empat cabang, wilayah, atau sub-wilayah untuk dibandingkan."
 }

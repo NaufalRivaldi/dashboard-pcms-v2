@@ -168,3 +168,14 @@ export default function RangeFields({
         </>
     );
 }
+
+export function RangeText({ range }: { range: AnalysisRange }) {
+    const { t, formatPeriod } = useTranslation();
+
+    return range.from === range.to
+        ? formatPeriod(range.from)
+        : t(':from to :to', {
+              from: formatPeriod(range.from),
+              to: formatPeriod(range.to),
+          });
+}

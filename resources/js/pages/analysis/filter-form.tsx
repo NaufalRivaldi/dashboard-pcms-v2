@@ -10,10 +10,16 @@ type Query = NonNullable<Parameters<typeof router.get>[1]>;
 type Props = {
     query: Query;
     children: ReactNode;
+    /** For fields that take more than one line. */
+    buttonOnOwnLine?: boolean;
 };
 
 /** Puts the choices in the address. What was filled in stays only when the server refuses it. */
-export default function FilterForm({ query, children }: Props) {
+export default function FilterForm({
+    query,
+    children,
+    buttonOnOwnLine = false,
+}: Props) {
     const { t } = useTranslation();
     const { url } = usePage();
     const [isLoading, setIsLoading] = useState(false);
@@ -36,7 +42,11 @@ export default function FilterForm({ query, children }: Props) {
             className="mb-6 flex flex-col gap-4 lg:flex-row lg:flex-wrap lg:items-start print:hidden"
         >
             {children}
-            <Button type="submit" disabled={isLoading} className="lg:mt-5.5">
+            <Button
+                type="submit"
+                disabled={isLoading}
+                className={buttonOnOwnLine ? '' : 'lg:mt-5.5'}
+            >
                 {isLoading && <Spinner />}
                 {t('Show')}
             </Button>

@@ -3,6 +3,7 @@ import {
     ChartLegend,
     ChartValues,
     seriesColor,
+    AXIS_TEXT,
 } from '@/components/charts/series';
 import { ChartContainer, ChartTooltip } from '@/components/ui/chart';
 import { useTranslation } from '@/hooks/use-translation';
@@ -37,6 +38,7 @@ export default function RevenueChart({ items }: { items: RevenueItem[] }) {
                         }
                         tickLine={false}
                         axisLine={false}
+                        tick={AXIS_TEXT}
                         tickMargin={8}
                         minTickGap={16}
                     />
@@ -45,6 +47,7 @@ export default function RevenueChart({ items }: { items: RevenueItem[] }) {
                         tickFormatter={formatMoneyShort}
                         tickLine={false}
                         axisLine={false}
+                        tick={AXIS_TEXT}
                     />
                     <ChartTooltip
                         content={({ active, label }) => {

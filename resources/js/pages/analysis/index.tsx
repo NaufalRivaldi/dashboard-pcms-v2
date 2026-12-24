@@ -5,14 +5,6 @@ import RevenueChart from '@/components/charts/revenue-chart';
 import TrendChart from '@/components/charts/trend-chart';
 import FormField from '@/components/form-field';
 import Heading from '@/components/heading';
-import RecordSelect from '@/components/record-select';
-import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-} from '@/components/ui/select';
 import { useTranslation } from '@/hooks/use-translation';
 import {
     branchGroupLabels,
@@ -21,9 +13,11 @@ import {
 } from '@/lib/analysis';
 import { translatable } from '@/lib/i18n';
 import BreakdownCard from '@/pages/analysis/breakdown-card';
+import EmptyFigures from '@/pages/analysis/empty-figures';
 import FigureTable from '@/pages/analysis/figure-table';
 import FilterForm from '@/pages/analysis/filter-form';
-import RangeFields from '@/pages/analysis/range-fields';
+import { GroupRecordSelect, GroupSelect } from '@/pages/analysis/group-selects';
+import RangeFields, { RangeText } from '@/pages/analysis/range-fields';
 import { index } from '@/routes/analysis';
 import type {
     AnalysisFigures,
@@ -35,8 +29,6 @@ import type {
     FilterErrors,
     PeriodFigures,
 } from '@/types';
-
-const ALL_BRANCHES = 'all';
 
 type Props = {
     range: AnalysisRange;
@@ -82,33 +74,15 @@ function AnalysisFilter({
                 className="lg:w-40"
             >
                 {(control) => (
-                    <Select
-                        value={group ?? ALL_BRANCHES}
-                        onValueChange={(value) => {
-                            setGroup(
-                                value === ALL_BRANCHES
-                                    ? null
-                                    : (value as BranchGroup),
-                            );
+                    <GroupSelect
+                        {...control}
+                        value={group}
+                        onChange={(value) => {
+                            setGroup(value);
                             setId(null);
                         }}
-                    >
-                        <SelectTrigger {...control} className="w-full">
-                            <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                            <SelectItem value={ALL_BRANCHES}>
-                                {t('All branches')}
-                            </SelectItem>
-                            {Object.entries(branchGroupLabels).map(
-                                ([value, label]) => (
-                                    <SelectItem key={value} value={value}>
-                                        {t(label)}
-                                    </SelectItem>
-                                ),
-                            )}
-                        </SelectContent>
-                    </Select>
+                        allowsAll
+                    />
                 )}
             </FormField>
 
@@ -120,15 +94,11 @@ function AnalysisFilter({
                     className="lg:w-64"
                 >
                     {(control) => (
-                        <RecordSelect
+                        <GroupRecordSelect
                             {...control}
                             value={id}
                             onChange={setId}
-                            options={options[group].map((option) => ({
-                                ...option,
-                                is_active: true,
-                            }))}
-                            placeholder={t('Choose')}
+                            records={options[group]}
                         />
                     )}
                 </FormField>
@@ -152,7 +122,7 @@ function AnalysisCharts({
         formatPeriod,
         formatPeriodShort,
     } = useTranslation();
-    const { periods, totals, subjects, education_levels } = figures;
+    const { periods, totals } = figures;
     const periodKeys = periods.map(({ period }) => period);
 
     const money = (amount: string | null) =>
@@ -291,25 +261,23 @@ function AnalysisCharts({
             <BreakdownCard
                 title={t('Students per subject')}
                 rowHeader={t('Subject')}
-                rows={subjects}
-                periods={periodKeys}
+                kind="subjects"
+                series={[{ label: t('Active students'), figures }]}
                 chartPeriod={lastPeriod}
-                seriesLabel={t('Active students')}
             />
             <BreakdownCard
                 title={t('Students per education level')}
                 rowHeader={t('Education level')}
-                rows={education_levels}
-                periods={periodKeys}
+                kind="education_levels"
+                series={[{ label: t('Active students'), figures }]}
                 chartPeriod={lastPeriod}
-                seriesLabel={t('Active students')}
             />
         </div>
     );
 }
 
 export default function AnalysisIndex({ figures, ...filter }: Props) {
-    const { t, formatPeriod } = useTranslation();
+    const { t } = useTranslation();
     const { range, selection } = filter;
     const lastPeriod = figures && lastReportedPeriod([figures]);
 
@@ -331,19 +299,16 @@ export default function AnalysisIndex({ figures, ...filter }: Props) {
                             ? `${t(branchGroupLabels[selection.group])}: ${selection.name}`
                             : t('All branches')}
                         {', '}
-                        {t(':from to :to', {
-                            from: formatPeriod(range.from),
-                            to: formatPeriod(range.to),
-                        })}
+                        <RangeText range={range} />
                     </p>
                 )}
                 {figures && lastPeriod && (
                     <AnalysisCharts figures={figures} lastPeriod={lastPeriod} />
                 )}
                 {figures && !lastPeriod && (
-                    <p className="rounded-lg border p-8 text-center text-muted-foreground">
+                    <EmptyFigures>
                         {t('There are no approved reports in this period.')}
-                    </p>
+                    </EmptyFigures>
                 )}
             </div>
         </>
