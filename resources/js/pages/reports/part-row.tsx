@@ -41,6 +41,11 @@ export default function PartRow({
                     {part.edited_by && (
                         <Badge variant="outline">{t('Edited by hand')}</Badge>
                     )}
+                    {canUpdate && part.source !== 'uploaded' && (
+                        <span className="text-sm wrap-anywhere text-muted-foreground">
+                            {t('File')}: {part.expected_filename}
+                        </span>
+                    )}
                 </div>
                 <PartHistory part={part} />
             </div>
