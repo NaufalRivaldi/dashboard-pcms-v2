@@ -41,7 +41,7 @@ export default function StatusSwitch({
             disabled={disabled}
             onClick={() => !isProcessing && toggle()}
             className={cn(
-                'inline-flex cursor-pointer items-center gap-2 rounded-sm outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50',
+                'inline-flex cursor-pointer items-center gap-2 rounded-sm align-middle outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50',
                 isProcessing && 'opacity-50',
             )}
         >
