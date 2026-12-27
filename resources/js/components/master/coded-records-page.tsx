@@ -6,7 +6,7 @@ import Heading from '@/components/heading';
 import CodedRecordFormDialog from '@/components/master/coded-record-form-dialog';
 import type { SaveRoutes } from '@/components/master/coded-record-form-dialog';
 import RowActions from '@/components/row-actions';
-import StatusBadge from '@/components/status-badge';
+import StatusSwitch from '@/components/status-switch';
 import { useRecordDialogs } from '@/hooks/use-record-dialogs';
 import { useTranslation } from '@/hooks/use-translation';
 import { translatable } from '@/lib/i18n';
@@ -29,6 +29,7 @@ type Props = {
     };
     routes: SaveRoutes & {
         destroy: (id: number) => RouteDefinition<'delete'>;
+        status: (id: number) => RouteDefinition<'put'>;
     };
 };
 
@@ -62,7 +63,12 @@ export default function CodedRecordsPage({
             header: translatable('Status'),
             sortable: true,
             className: 'sm:w-32',
-            cell: (record) => <StatusBadge isActive={record.is_active} />,
+            cell: (record) => (
+                <StatusSwitch
+                    record={record}
+                    route={routes.status(record.id)}
+                />
+            ),
         },
         {
             key: 'actions',

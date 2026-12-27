@@ -4,13 +4,13 @@ import DataTable from '@/components/data-table/data-table';
 import DeleteRecordDialog from '@/components/delete-record-dialog';
 import Heading from '@/components/heading';
 import RowActions from '@/components/row-actions';
-import StatusBadge from '@/components/status-badge';
+import StatusSwitch from '@/components/status-switch';
 import { useRecordDialogs } from '@/hooks/use-record-dialogs';
 import { useTranslation } from '@/hooks/use-translation';
 import { translatable } from '@/lib/i18n';
 import { statusFilter } from '@/lib/table-filters';
 import SubjectFormDialog from '@/pages/master/subjects/subject-form-dialog';
-import { destroy, index } from '@/routes/subjects';
+import { destroy, index, status } from '@/routes/subjects';
 import type { Subject, Column, Paginated, TableState } from '@/types';
 
 type Props = {
@@ -40,7 +40,9 @@ export default function SubjectsIndex({ subjects, table }: Props) {
             key: 'is_active',
             header: translatable('Status'),
             sortable: true,
-            cell: (subject) => <StatusBadge isActive={subject.is_active} />,
+            cell: (subject) => (
+                <StatusSwitch record={subject} route={status(subject.id)} />
+            ),
         },
         {
             key: 'actions',

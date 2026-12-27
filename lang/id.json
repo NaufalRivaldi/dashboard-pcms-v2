@@ -475,5 +475,7 @@
     "Approved numbers of :month": "Angka yang disetujui untuk :month",
     "Approval": "Persetujuan",
     "From the old app": "Dari aplikasi lama",
-    "Nothing found.": "Tidak ada yang cocok."
+    "Nothing found.": "Tidak ada yang cocok.",
+    ":name is now active.": ":name sekarang aktif.",
+    ":name is now inactive.": ":name sekarang nonaktif."
 }

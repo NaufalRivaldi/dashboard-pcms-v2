@@ -4,13 +4,13 @@ import DataTable from '@/components/data-table/data-table';
 import DeleteRecordDialog from '@/components/delete-record-dialog';
 import Heading from '@/components/heading';
 import RowActions from '@/components/row-actions';
-import StatusBadge from '@/components/status-badge';
+import StatusSwitch from '@/components/status-switch';
 import { useRecordDialogs } from '@/hooks/use-record-dialogs';
 import { useTranslation } from '@/hooks/use-translation';
 import { translatable } from '@/lib/i18n';
 import { statusFilter } from '@/lib/table-filters';
 import BranchFormDialog from '@/pages/master/branches/branch-form-dialog';
-import { destroy, index } from '@/routes/branches';
+import { destroy, index, status } from '@/routes/branches';
 import type {
     Branch,
     BranchOptions,
@@ -75,7 +75,9 @@ export default function BranchesIndex({ branches, table, options }: Props) {
             key: 'is_active',
             header: translatable('Status'),
             sortable: true,
-            cell: (branch) => <StatusBadge isActive={branch.is_active} />,
+            cell: (branch) => (
+                <StatusSwitch record={branch} route={status(branch.id)} />
+            ),
         },
         {
             key: 'actions',

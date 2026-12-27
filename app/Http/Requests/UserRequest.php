@@ -7,6 +7,7 @@ use App\Enums\UserRole;
 use App\Models\Branch;
 use App\Models\User;
 use App\Rules\ActiveOrUnchanged;
+use App\Rules\KeepsOwnAccountActive;
 use Closure;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
@@ -39,7 +40,7 @@ class UserRequest extends FormRequest
             ...$this->profileRules($subject?->id),
             'username' => $this->usernameRules(),
             'role' => ['bail', 'required', Rule::enum(UserRole::class), $this->roleCanChange(...)],
-            'is_active' => ['bail', 'required', 'boolean', $this->statusCanChange(...)],
+            'is_active' => ['bail', 'required', 'boolean', new KeepsOwnAccountActive($this->user(), $subject)],
             'branch_id' => [
                 'bail',
                 'exclude_unless:role,'.UserRole::BranchUser->value,
@@ -122,13 +123,6 @@ class UserRequest extends FormRequest
 
         if ($ownedBranches > 0) {
             $fail(__('This user still owns branches (:count). Give them another owner first.', ['count' => $ownedBranches]));
-        }
-    }
-
-    private function statusCanChange(string $attribute, mixed $isActive, Closure $fail): void
-    {
-        if (! $this->boolean('is_active') && $this->subject()?->is($this->user())) {
-            $fail(__('You cannot deactivate your own account.'));
         }
     }
 }

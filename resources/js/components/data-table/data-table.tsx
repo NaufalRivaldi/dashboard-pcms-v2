@@ -1,5 +1,6 @@
+import { router } from '@inertiajs/react';
 import { ArrowDown, ArrowUp, ChevronsUpDown } from 'lucide-react';
-import type { ReactNode } from 'react';
+import type { MouseEvent, ReactNode } from 'react';
 import DataTablePagination from '@/components/data-table/data-table-pagination';
 import DataTableToolbar from '@/components/data-table/data-table-toolbar';
 import { useTableQuery } from '@/components/data-table/use-table-query';
@@ -14,6 +15,7 @@ import {
 import { useTranslation } from '@/hooks/use-translation';
 import { cn } from '@/lib/utils';
 import type { Column, Paginated, TableFilter, TableState } from '@/types';
+import type { RouteDefinition } from '@/wayfinder';
 
 type SortDirection = 'ascending' | 'descending' | 'none';
 
@@ -60,6 +62,23 @@ function SortButton({
     );
 }
 
+/** Links and buttons in a row keep their own click, and selecting text to copy it opens nothing. */
+function openRow(event: MouseEvent, route: RouteDefinition<'get'>) {
+    const isOnControl =
+        event.target instanceof Element &&
+        event.target.closest('a, button') !== null;
+
+    if (isOnControl || window.getSelection()?.toString()) {
+        return;
+    }
+
+    if (event.metaKey || event.ctrlKey) {
+        window.open(route.url, '_blank', 'noopener');
+    } else {
+        router.visit(route);
+    }
+}
+
 type Props<T> = {
     rows: Paginated<T>;
     state: TableState;
@@ -70,6 +89,8 @@ type Props<T> = {
     actions?: ReactNode;
     /** Other choices in the address, which stay when the table changes. */
     pageQuery?: Record<string, string>;
+    /** The page a click on a row opens. One cell must also link to it, for the keyboard. */
+    rowRoute?: (row: T) => RouteDefinition<'get'>;
 };
 
 /** Labels are English keys marked with translatable(); the table translates them. */
@@ -82,6 +103,7 @@ export default function DataTable<T extends { id: number }>({
     emptyMessage,
     actions,
     pageQuery,
+    rowRoute,
 }: Props<T>) {
     const { t } = useTranslation();
     const { update, isLoading } = useTableQuery(state, pageQuery);
@@ -146,7 +168,14 @@ export default function DataTable<T extends { id: number }>({
                         )}
                     >
                         {rows.data.map((row) => (
-                            <TableRow key={row.id}>
+                            <TableRow
+                                key={row.id}
+                                className={cn(rowRoute && 'cursor-pointer')}
+                                onClick={
+                                    rowRoute &&
+                                    ((event) => openRow(event, rowRoute(row)))
+                                }
+                            >
                                 {columns.map(({ key, className, cell }) => (
                                     <TableCell
                                         key={key}

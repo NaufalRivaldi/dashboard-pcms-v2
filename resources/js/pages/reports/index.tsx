@@ -125,6 +125,7 @@ export default function ReportsIndex({ reports, table, options, can }: Props) {
                     state={table}
                     columns={columns}
                     filters={filters}
+                    rowRoute={(report) => show(report.id)}
                     searchPlaceholder={translatable('Search branch...')}
                     emptyMessage={translatable('No reports found.')}
                     actions={

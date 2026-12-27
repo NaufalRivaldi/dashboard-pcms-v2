@@ -5,7 +5,7 @@ import CreateButton from '@/components/create-button';
 import DataTable from '@/components/data-table/data-table';
 import Heading from '@/components/heading';
 import RowActions, { RowAction } from '@/components/row-actions';
-import StatusBadge from '@/components/status-badge';
+import StatusSwitch from '@/components/status-switch';
 import TemporaryPasswordDialog from '@/components/temporary-password-dialog';
 import { useRecordDialogs } from '@/hooks/use-record-dialogs';
 import { useTranslation } from '@/hooks/use-translation';
@@ -13,7 +13,7 @@ import { translatable } from '@/lib/i18n';
 import { statusFilter } from '@/lib/table-filters';
 import { userRoleLabel, userRoles } from '@/lib/user-roles';
 import UserFormDialog from '@/pages/users/user-form-dialog';
-import { index, resetAccess } from '@/routes/users';
+import { index, resetAccess, status } from '@/routes/users';
 import type {
     Column,
     ManagedUser,
@@ -83,7 +83,13 @@ export default function UsersIndex({ users, table, options }: Props) {
             key: 'is_active',
             header: translatable('Status'),
             sortable: true,
-            cell: (user) => <StatusBadge isActive={user.is_active} />,
+            cell: (user) => (
+                <StatusSwitch
+                    record={user}
+                    route={status(user.id)}
+                    disabled={user.id === auth.user.id}
+                />
+            ),
         },
         {
             key: 'actions',

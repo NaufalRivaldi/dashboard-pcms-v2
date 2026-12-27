@@ -1,6 +1,6 @@
 import CodedRecordsPage from '@/components/master/coded-records-page';
 import { translatable } from '@/lib/i18n';
-import { destroy, index, store, update } from '@/routes/regions';
+import { destroy, index, status, store, update } from '@/routes/regions';
 import type { CodedRecord, Paginated, TableState } from '@/types';
 
 type Props = {
@@ -24,7 +24,7 @@ export default function RegionsIndex({ regions, table }: Props) {
             rows={regions}
             table={table}
             texts={texts}
-            routes={{ store, update, destroy }}
+            routes={{ store, update, destroy, status }}
         />
     );
 }
